@@ -44,7 +44,7 @@ export function ProductCard({ product }: { product: ProductView }) {
           ) : null}
         </h3>
         <p className="mt-1 text-[19px] font-bold">
-          {sku ? product.priceLabel : "품절"}
+          {sku ? product.skus[0].priceLabel : "품절"}
         </p>
         {per100g && (
           <p className="text-[14px] text-muted-foreground">100g {per100g}</p>

@@ -65,13 +65,13 @@ export const config = {
     return process.env.PAYMENT_MODE ?? "test";
   },
   get SHOP_NAME() {
-    return process.env.SHOP_NAME ?? "쇼핑몰";
+    return process.env.SHOP_NAME ?? "고깃결";
   },
   get SHOP_SHIPPING_FEE() {
     return process.env.SHOP_SHIPPING_FEE ?? "3000";
   },
   get SHOP_FREE_SHIPPING_THRESHOLD() {
-    return process.env.SHOP_FREE_SHIPPING_THRESHOLD ?? "50000";
+    return process.env.SHOP_FREE_SHIPPING_THRESHOLD ?? "70000";
   },
   get STOCK_RESERVATION_MINUTES() {
     return process.env.STOCK_RESERVATION_MINUTES ?? "30";

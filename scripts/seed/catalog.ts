@@ -1,0 +1,110 @@
+import "server-only";
+import type { ImageAsset } from "../../src/lib/image";
+import { sampleData } from "../../src/lib/sample-shop";
+import {
+  catalogRepository,
+  storefrontRepository,
+} from "../../src/server/repository";
+
+export const SEED_OWNER = "sample-seed";
+const EVERYTHING = {
+  filter: { search: "", status: "" },
+  pageable: { page: 1, limit: 100 },
+};
+
+/** 견본 상점이 쓰는 사진 파일. 키는 `/sample/ribeye.webp` 같은 화면 주소다. */
+export function samplePhotos(): Record<string, string> {
+  const { products, home } = sampleData;
+  const urls = [
+    ...products.flatMap((product) => product.images),
+    ...home.banners.map((banner) => banner.image),
+    ...home.collections.flatMap((section) => section.image ?? []),
+  ].map((image) => image.url);
+  return Object.fromEntries(urls.map((url) => [url, "public" + url]));
+}
+
+/**
+ * 견본 상품·카테고리·홈 진열을 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
+ * 이미 관리자가 고친 상품과 저장한 홈 진열은 덮지 않는다.
+ */
+export async function seedCatalog(photos: Record<string, ImageAsset>) {
+  const { categories, products, home } = sampleData;
+  const categoryIds = new Map(
+    (await catalogRepository.findCategories()).map((c) => [c.slug, c.id]),
+  );
+  for (const { slug, name } of categories)
+    if (!categoryIds.has(slug))
+      categoryIds.set(
+        slug,
+        await catalogRepository.saveCategory({ slug, name }, SEED_OWNER),
+      );
+
+  const saved = await catalogRepository.findAll(
+    EVERYTHING.filter,
+    EVERYTHING.pageable,
+  );
+  const productIds = new Map(saved.items.map((p) => [p.slug, p.id]));
+  let added = 0;
+  // 목록은 최근 등록순이므로 뒤에서부터 넣어 견본과 같은 순서로 보이게 한다.
+  for (const product of products.toReversed()) {
+    if (!productIds.has(product.slug)) {
+      const id = await catalogRepository.save(
+        {
+          name: product.name,
+          slug: product.slug,
+          description: product.description,
+          categoryId: categoryIds.get(product.categoryId ?? "") ?? null,
+          status: "active",
+          images: product.images.map((image) => photos[image.url]),
+          skus: product.skus.map(({ code, options, price }) => ({
+            code,
+            options,
+            price,
+            active: true,
+          })),
+        },
+        SEED_OWNER,
+      );
+      productIds.set(product.slug, id);
+      added += 1;
+    }
+    const { skus } = await catalogRepository.findById(
+      productIds.get(product.slug)!,
+    );
+    for (const sku of skus) {
+      const sample = product.skus.find((item) => item.code === sku.code);
+      if (sample)
+        await catalogRepository.adjustStock(
+          {
+            skuId: sku.id,
+            quantity: sample.onHand,
+            reason: "견본 재고",
+            requestKey: `sample-${sku.id}`,
+          },
+          SEED_OWNER,
+        );
+    }
+  }
+
+  const homeKept = Boolean(await storefrontRepository.find());
+  if (!homeKept)
+    await storefrontRepository.save({
+      banners: home.banners.map((banner) => ({
+        ...banner,
+        image: photos[banner.image.url],
+        href: banner.href.replace(
+          /(?<=category=)[a-z]+$/,
+          (slug) => categoryIds.get(slug) ?? slug,
+        ),
+      })),
+      collections: home.collections.map(
+        ({ title, layout, image, products }) => ({
+          title,
+          layout,
+          ...(image ? { image: photos[image.url] } : {}),
+          productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
+        }),
+      ),
+    });
+  return { added, homeKept };
+}

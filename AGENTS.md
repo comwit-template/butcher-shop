@@ -226,11 +226,21 @@ and the cart and orders stay in the visitor's browser. Until then, change produc
 prices, banners and home sections in `src/lib/sample-shop/items.ts` and photos in
 `public/sample/`.
 
-To start selling: connect Database and Storage through the MCP, apply migrations
-after approval, set the admin path and account, enter products and Settings → 홈
-배너 · 진열, replace `src/lib/shop-info.ts` with the real business details, then set
-`NEXT_PUBLIC_SHOP_MODE=live` with `upsert_envs` and publish. The screens stay the
-same. Never add a second mock path or connect sample orders to payment.
+To start selling, when the user asks to connect a database:
+
+1. Connect Database and public Storage through the MCP and run the returned
+   `nextSteps`. Apply `migrations/` with `pnpm drizzle-kit migrate` after approval.
+2. Run `pnpm seed:catalog`. It uploads `public/sample` photos and copies the
+   sample categories, products, stock and home sections into the database, so the
+   admin opens with the same shop. Rerunning fills only what is missing and never
+   overwrites edited products or a saved home. Write it into the user's request
+   summary: these rows are examples to edit, not real stock.
+3. Set the admin path and account (`src/services/admin/.ai.md`) and replace
+   `src/lib/shop-info.ts` with the real business details.
+4. Save `NEXT_PUBLIC_SHOP_MODE=live` with `upsert_envs` and in the local `.env`,
+   then publish. The screens stay the same and the admin now edits them.
+
+Never add a second mock path or connect sample orders to payment.
 
 "원산지: 국내산" lines in a product description become the fact table on the detail
 page, and a weight in the option name ("300g") gives the 100g price.

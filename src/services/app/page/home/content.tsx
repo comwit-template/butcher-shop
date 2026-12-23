@@ -16,7 +16,7 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
       {home.categories.length > 0 && (
         <nav aria-label="상품 카테고리" className="shop-wrap shop-categories">
           {home.categories.map((category) => {
-            const image = sampleCategoryImage(category.id);
+            const image = sampleCategoryImage(category.slug);
             return (
               <Link
                 key={category.id}

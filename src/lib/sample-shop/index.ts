@@ -69,9 +69,9 @@ const productById = new Map(products.map((product) => [product.id, product]));
 const pick = (ids: readonly string[]) =>
   ids.flatMap((id) => productById.get(id) ?? []);
 
-/** 카테고리 사진. 실제 상점은 카테고리에 사진이 없으므로 이름만 나온다. */
-export function sampleCategoryImage(id: string) {
-  const group = groups.find((entry) => entry.id === id);
+/** 카테고리 사진. 견본에 있는 주소(slug)만 사진이 있고, 새로 만든 카테고리는 이름만 나온다. */
+export function sampleCategoryImage(slug: string) {
+  const group = groups.find((entry) => entry.id === slug);
   return group ? `/sample/${group.image}.webp` : null;
 }
 
