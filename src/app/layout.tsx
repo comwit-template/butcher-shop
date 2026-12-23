@@ -5,6 +5,7 @@ import "@fontsource/do-hyeon/400.css";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
+import { config } from "@/server/config";
 import { RootLayout } from "@/lib/layout";
 import { ReactGrabInit } from "@/lib/components/react-grab-init";
 import { SandboxBridge } from "@/lib/components/sandbox-bridge";
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
   description:
     "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
   manifest: "/manifest.webmanifest",
+  metadataBase: config.SITE_URL ? new URL(config.SITE_URL) : undefined,
 
   // Open Graph metadata for social sharing
   openGraph: {
