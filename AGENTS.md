@@ -226,19 +226,10 @@ and the cart and orders stay in the visitor's browser. Until then, change produc
 prices, banners and home sections in `src/lib/sample-shop/items.ts` and photos in
 `public/sample/`.
 
-To start selling, when the user asks to connect a database:
-
-1. Connect Database and public Storage through the MCP and run the returned
-   `nextSteps`. Apply `migrations/` with `pnpm drizzle-kit migrate` after approval.
-2. Run `pnpm seed:catalog`. It uploads `public/sample` photos and copies the
-   sample categories, products, stock and home sections into the database, so the
-   admin opens with the same shop. Rerunning fills only what is missing and never
-   overwrites edited products or a saved home. Write it into the user's request
-   summary: these rows are examples to edit, not real stock.
-3. Set the admin path and account (`src/services/admin/.ai.md`) and replace
-   `src/lib/shop-info.ts` with the real business details.
-4. Save `NEXT_PUBLIC_SHOP_MODE=live` with `upsert_envs` and in the local `.env`,
-   then publish. The screens stay the same and the admin now edits them.
+When the user asks to connect a database or storage, edit products in the admin or
+start selling, use the `open-shop` skill. It connects both, copies the sample shop
+into them with `pnpm seed:catalog` and switches to live, so the screens stay the
+same and the admin edits them.
 
 Never add a second mock path or connect sample orders to payment.
 
