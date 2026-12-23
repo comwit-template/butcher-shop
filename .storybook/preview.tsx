@@ -7,6 +7,7 @@ import { APP_TABS } from "../src/services/app/page/layout/app-tabs";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
+import "@fontsource/do-hyeon/400.css";
 import "../src/app/globals.css";
 import "./preview.css";
 const preview: Preview = {

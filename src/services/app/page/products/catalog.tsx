@@ -1,18 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useMobile } from "@comwit/ui";
 import { Suspense } from "react";
-import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
-import { Input } from "@/lib/components/ui/input";
+import { SearchForm } from "@/services/app/_components/search-form";
 import { storefrontText as text } from "@/lib/ui-text";
 import { useCatalog } from "@/services/app/state/catalog";
 import { ProductList } from "./product-list";
 import { ProductListSkeleton } from "./skeleton";
 
 export function Catalog({ params }: { params: URLSearchParams }) {
-  const router = useRouter();
+  const { isMobile } = useMobile();
   const categories = useCatalog((s) => s.categories.suspend());
   const categoryId = params.get("category");
   const selected = categories.data.find((c) => c.id === categoryId);
@@ -30,25 +29,17 @@ export function Catalog({ params }: { params: URLSearchParams }) {
 
   return (
     <>
-      <h1 className="shop-page-title">{selected?.name ?? text.allProducts}</h1>
-      <form
-        className="shop-search"
-        key={search}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = new FormData(event.currentTarget).get("search");
-          router.push(changeFilter("search", String(value ?? "").trim()));
-        }}
-      >
-        <Input
-          name="search"
-          defaultValue={search}
-          maxLength={120}
-          aria-label={text.searchProducts}
-          placeholder={text.searchProducts}
+      <h1 className="shop-page-title">
+        {search
+          ? `'${search}' 검색 결과`
+          : (selected?.name ?? text.allProducts)}
+      </h1>
+      {isMobile && (
+        <SearchForm
+          search={search}
+          hrefFor={(value) => changeFilter("search", value)}
         />
-        <Button type="submit">{text.search}</Button>
-      </form>
+      )}
       {categories.data.length > 0 && (
         <nav className="shop-filters" aria-label={text.categories}>
           <Link

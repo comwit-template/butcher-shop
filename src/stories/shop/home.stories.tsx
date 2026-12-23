@@ -7,7 +7,7 @@ import Home, {
   NewArrivalsSkeleton,
 } from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
-import { product } from "../fixtures";
+import { filledShop, product } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
   parameters: { nextjs: { navigation: { pathname: "/" } } },
@@ -25,6 +25,12 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
+export const FullHome: Story = {
+  name: "진열을 모두 채운 홈",
+  parameters: {
+    apiMock: { data: filledShop },
+  },
+};
 export const ProductsOnly: Story = { name: "배너 없음 · 실제 상품" };
 export const ManagedCollection: Story = {
   name: "관리자 진열",

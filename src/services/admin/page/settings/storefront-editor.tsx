@@ -4,14 +4,26 @@ import { useStorefront } from "@/services/admin/state/storefront";
 import { useAdminCatalog } from "@/services/admin/state/catalog";
 import { useMedia } from "@/services/admin/state/media";
 import { resizeImageVariants, uploadPresignedImage } from "@/lib/image";
-import { type StorefrontInput } from "@/lib/storefront";
+import type { ImageAsset } from "@/lib/image";
+import {
+  collectionLayouts,
+  type CollectionLayout,
+  type StorefrontInput,
+} from "@/lib/storefront";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
+import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Alert } from "@/lib/components/ui/alert";
 import { Pager } from "@/lib/components/ui/pager";
 import { AdminPage, AdminSection } from "@/services/admin/_components";
+
+const layoutLabel: Record<CollectionLayout, string> = {
+  grid: "상품만",
+  photo: "큰 사진과 함께",
+  board: "100g 가격표",
+};
 
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
@@ -51,7 +63,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
     actions: s.actions,
   }));
   const [section, setSection] = useState(0);
-  async function upload(file?: File) {
+  async function upload(
+    file: File | undefined,
+    apply: (old: StorefrontInput, image: ImageAsset) => StorefrontInput,
+  ) {
     if (!file) return;
     try {
       const { full } = await resizeImageVariants(file);
@@ -62,18 +77,23 @@ function Editor({ initial }: { initial: StorefrontInput }) {
         full.width,
         full.height,
       );
-      setDraft((old) => ({
-        ...old,
-        banners: [
-          ...old.banners,
-          { image, alt: "", href: "/products", enabled: false },
-        ],
-      }));
+      setDraft((old) => apply(old, image));
     } catch (error) {
       media.actions.fail(
-        error instanceof Error ? error.message : "배너 업로드 실패",
+        error instanceof Error ? error.message : "사진 업로드 실패",
       );
     }
+  }
+  function updateCollection(
+    index: number,
+    value: Partial<StorefrontInput["collections"][number]>,
+  ) {
+    setDraft((old) => ({
+      ...old,
+      collections: old.collections.map((item, i) =>
+        i === index ? { ...item, ...value } : item,
+      ),
+    }));
   }
   function updateBanner(
     index: number,
@@ -116,7 +136,13 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               accept="image/png,image/jpeg,image/webp"
               disabled={draft.banners.length >= 12}
               onChange={(event) => {
-                void upload(event.target.files?.[0]);
+                void upload(event.target.files?.[0], (old, image) => ({
+                  ...old,
+                  banners: [
+                    ...old.banners,
+                    { image, alt: "", href: "/products", enabled: false },
+                  ],
+                }));
                 event.target.value = "";
               }}
             />
@@ -138,6 +164,34 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   value={banner.alt}
                   onChange={(event) =>
                     updateBanner(index, { alt: event.target.value })
+                  }
+                />
+              </TextField>
+              <TextField
+                label="사진 위 문구"
+                helperText="비우면 사진만 나옵니다. 줄을 바꾸면 그대로 나뉩니다."
+              >
+                <Textarea
+                  rows={2}
+                  maxLength={60}
+                  value={banner.title ?? ""}
+                  onChange={(event) =>
+                    updateBanner(index, {
+                      title: event.target.value || undefined,
+                    })
+                  }
+                />
+              </TextField>
+              <TextField
+                label="사진 배경색"
+                helperText="문구 색과 휴대폰 화면의 바탕을 여기에 맞춥니다."
+              >
+                <Input
+                  type="color"
+                  className="w-20"
+                  value={banner.color ?? "#ffffff"}
+                  onChange={(event) =>
+                    updateBanner(index, { color: event.target.value })
                   }
                 />
               </TextField>
@@ -221,6 +275,52 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
+              <div
+                role="group"
+                aria-label={`진열 ${index + 1} 모양`}
+                className="flex flex-wrap gap-2"
+              >
+                {collectionLayouts.map((layout) => (
+                  <Button
+                    key={layout}
+                    variant={
+                      (collection.layout ?? "grid") === layout
+                        ? "default"
+                        : "outline"
+                    }
+                    aria-pressed={(collection.layout ?? "grid") === layout}
+                    onClick={() => updateCollection(index, { layout })}
+                  >
+                    {layoutLabel[layout]}
+                  </Button>
+                ))}
+              </div>
+              {collection.layout === "photo" && (
+                <TextField label="큰 사진">
+                  <Input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => {
+                      void upload(event.target.files?.[0], (old, image) => ({
+                        ...old,
+                        collections: old.collections.map((item, i) =>
+                          i === index ? { ...item, image } : item,
+                        ),
+                      }));
+                      event.target.value = "";
+                    }}
+                  />
+                </TextField>
+              )}
+              {collection.layout === "photo" && collection.image && (
+                <img
+                  src={collection.image.url}
+                  width={collection.image.width}
+                  height={collection.image.height}
+                  alt=""
+                  className="max-h-48 w-full object-contain"
+                />
+              )}
               <p>{collection.productIds.length}개 선택 · 선택한 순서로 노출</p>
               <div className="flex flex-wrap gap-2">
                 <Button

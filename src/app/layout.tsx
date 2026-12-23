@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+import "@fontsource/do-hyeon/400.css";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
@@ -31,32 +32,35 @@ export const viewport: Viewport = {
 /**
  * SEO & Open Graph Metadata
  *
- * TODO: 서비스에 맞게 title/description 을 채우고, 필요하면 og 이미지를 추가하세요.
+ * 가게 이름과 소개를 바꿀 때 `src/lib/pwa/config.ts`, `src/lib/shop-info.ts` 도 함께 바꾼다.
  * metadataBase와 서비스별 값은 SEO 설정 단계에서 추가합니다. 기본 메타데이터는
  * Cache Components가 정적 App Shell에 포함할 수 있도록 요청 데이터에 의존하지 않습니다.
  */
 export const metadata: Metadata = {
   title: {
-    default: "App",
-    template: "%s | App", // Page titles will be "Page Title | App"
+    default: "고깃결 | 부위별로 고르는 정육점",
+    template: "%s | 고깃결",
   },
-  description: "",
+  description:
+    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
   manifest: "/manifest.webmanifest",
 
   // Open Graph metadata for social sharing
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    title: "App",
-    description: "",
-    siteName: "App",
+    title: "고깃결",
+    description:
+    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+    siteName: "고깃결",
   },
 
   // Twitter Card metadata
   twitter: {
     card: "summary_large_image",
-    title: "App",
-    description: "",
+    title: "고깃결",
+    description:
+    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
   },
 
   // Additional metadata

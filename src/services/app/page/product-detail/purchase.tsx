@@ -2,18 +2,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { ProductView } from "@/lib/commerce";
+import { formatMoney, type ProductView } from "@/lib/commerce";
 import { useCart } from "@/services/app/state/cart";
-import { useUser } from "@/services/app/state/user";
 import { Button } from "@/lib/components/ui/button";
-import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
+import { toast } from "@/lib/components/ui/toast";
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetHeader,
   BottomSheetTitle,
 } from "@/lib/components/ui/bottom-sheet";
+import { Quantity } from "@/services/app/_components/quantity";
+import { useShopperId } from "@/services/app/_components/use-shopper-id";
+
 export function Purchase({
   product,
   mobile,
@@ -22,118 +24,99 @@ export function Purchase({
   mobile: boolean;
 }) {
   const router = useRouter();
+  const shopperId = useShopperId();
   const [open, setOpen] = useState(false);
-  const [skuId, setSkuId] = useState("");
+  const [skuId, setSkuId] = useState(
+    () => product.skus.find((item) => item.active && item.available > 0)?.id,
+  );
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
   const cart = useCart((s) => ({
     busy: s.isSaving,
     error: s.error,
     actions: s.actions,
   }));
-  const me = useUser((s) => s.me.data);
   const sku = product.skus.find((item) => item.id === skuId);
-  const canBuy = product.skus.some((item) => item.active && item.available > 0);
+  const max = sku ? Math.min(99, sku.available) : 1;
+  const ready = !!sku?.active && !cart.busy && quantity <= max;
   async function submit(buy: boolean) {
-    if (
-      !sku ||
-      cart.busy ||
-      quantity < 1 ||
-      quantity > Math.min(99, sku.available)
-    )
-      return;
-    if (await cart.actions.add(sku.id, quantity)) {
-      setAdded(true);
-      setOpen(false);
-      if (buy) router.push("/cart");
-    }
+    if (!sku || !ready) return;
+    if (!(await cart.actions.add(sku.id, quantity))) return;
+    setOpen(false);
+    if (buy) router.push("/cart");
+    else
+      toast.success("장바구니에 담았어요", {
+        action: { label: "보기", onClick: () => router.push("/cart") },
+      });
   }
   const options = (
     <div className="shop-options">
       <fieldset disabled={cart.busy}>
         <legend>상품 옵션</legend>
-        <div className="flex flex-wrap gap-2">
-          {product.skus.map((item) => (
+        {product.skus.map((item) => {
+          const soldOut = !item.active || item.available < 1;
+          return (
             <Button
+              variant="plain"
+              size="none"
+              type="button"
               key={item.id}
-              variant={skuId === item.id ? "default" : "outline"}
+              className="shop-option"
               aria-pressed={skuId === item.id}
-              disabled={!item.active || item.available < 1}
+              disabled={soldOut}
               onClick={() => {
                 setSkuId(item.id);
                 setQuantity(1);
-                setAdded(false);
               }}
             >
-              {item.optionLabel || item.code} · {item.priceLabel}
-              {!item.active || item.available < 1 ? " · 품절" : ""}
+              <span>{item.optionLabel || item.code}</span>
+              <span>{soldOut ? "품절" : item.priceLabel}</span>
             </Button>
-          ))}
-        </div>
-        <label className="block mt-5">
-          수량
-          <Input
-            type="number"
-            value={quantity}
-            min={1}
-            max={sku ? Math.min(99, sku.available) : 1}
-            disabled={!sku}
-            onChange={(event) => setQuantity(Number(event.target.value))}
-          />
-        </label>
+          );
+        })}
       </fieldset>
+      <div className="shop-line">
+        <Quantity
+          label="수량"
+          value={quantity}
+          max={max}
+          disabled={!sku || cart.busy}
+          onChange={setQuantity}
+        />
+        {sku && (
+          <strong className="text-[22px]">
+            {formatMoney(sku.price * quantity)}
+          </strong>
+        )}
+      </div>
       {cart.error && <Alert tone="destructive">{cart.error}</Alert>}
-      {added && (
-        <p role="status">
-          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
-        </p>
-      )}
-      {!me ? (
-        <Button asChild>
-          <Link href="/login">로그인하고 구매하기</Link>
-        </Button>
-      ) : (
-        <div className="shop-purchase-actions">
-          <Button
-            variant="outline"
-            disabled={
-              !sku ||
-              !sku.active ||
-              cart.busy ||
-              quantity < 1 ||
-              quantity > Math.min(99, sku.available)
-            }
-            onClick={() => void submit(false)}
-          >
-            장바구니
+      <div className="shop-purchase-actions">
+        {shopperId ? (
+          <>
+            <Button
+              variant="outline"
+              disabled={!ready}
+              onClick={() => void submit(false)}
+            >
+              장바구니
+            </Button>
+            <Button disabled={!ready} onClick={() => void submit(true)}>
+              구매하기
+            </Button>
+          </>
+        ) : (
+          <Button asChild>
+            <Link href="/login">로그인하고 구매하기</Link>
           </Button>
-          <Button
-            disabled={
-              !sku ||
-              !sku.active ||
-              cart.busy ||
-              quantity < 1 ||
-              quantity > Math.min(99, sku.available)
-            }
-            onClick={() => void submit(true)}
-          >
-            구매하기
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
-  return mobile ? (
+  if (!mobile) return options;
+  return (
     <>
-      {added && (
-        <p role="status">
-          장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
-        </p>
-      )}
       <div className="shop-buy-bar">
-        <span>{product.priceLabel}</span>
-        <Button disabled={!canBuy} onClick={() => setOpen(true)}>
-          {canBuy ? "옵션 선택" : "품절"}
+        <Button disabled={!skuId} onClick={() => setOpen(true)}>
+          {skuId ? "옵션 선택" : "품절"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>
@@ -145,7 +128,5 @@ export function Purchase({
         </BottomSheetContent>
       </BottomSheet>
     </>
-  ) : (
-    options
   );
 }

@@ -7,6 +7,14 @@ import { Button } from "@/lib/components/ui/button";
 import { storefrontText as text } from "@/lib/ui-text";
 import type { StorefrontView } from "@/lib/storefront";
 
+/** 배경색이 어두우면 흰 글자, 밝으면 검은 글자. */
+function inkOn(color: string) {
+  const [r, g, b] = [1, 3, 5].map((at) =>
+    Number.parseInt(color.slice(at, at + 2), 16),
+  );
+  return r * 0.299 + g * 0.587 + b * 0.114 < 140 ? "#ffffff" : "#17201b";
+}
+
 export function BannerRail({
   banners,
 }: {
@@ -42,6 +50,12 @@ export function BannerRail({
             key={banner.image.url + i}
             href={banner.href}
             className="shop-banner"
+            data-copy={banner.title ? "" : undefined}
+            style={
+              banner.color
+                ? { background: banner.color, color: inkOn(banner.color) }
+                : undefined
+            }
           >
             <img
               src={banner.image.url}
@@ -51,30 +65,40 @@ export function BannerRail({
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
             />
+            {banner.title && (
+              <div className="shop-banner-copy">
+                <div className="shop-wrap flex flex-col items-start gap-7">
+                  <strong>{banner.title}</strong>
+                  <span>보러 가기</span>
+                </div>
+              </div>
+            )}
           </Link>
         ))}
       </div>
       {banners.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-background/95 text-foreground shadow-sm">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.previousBanner}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <span aria-live="polite" className="text-caption tabular-nums">
-            {current + 1} / {banners.length}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.nextBanner}
-            onClick={() => step(1)}
-          >
-            <ChevronRightIcon />
-          </Button>
+        <div className="shop-banner-steps shop-wrap">
+          <div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={text.previousBanner}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeftIcon />
+            </Button>
+            <span aria-live="polite" className="tabular-nums">
+              {current + 1} / {banners.length}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={text.nextBanner}
+              onClick={() => step(1)}
+            >
+              <ChevronRightIcon />
+            </Button>
+          </div>
         </div>
       )}
     </section>

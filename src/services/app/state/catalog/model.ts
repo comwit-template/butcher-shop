@@ -1,6 +1,8 @@
 import { model, query, type QuerySeedContext } from "@comwit/state";
-import { storefront } from "@/services/app/api/storefront";
-import { catalog as api } from "@/services/app/api/catalog";
+import { storefront as liveStorefront } from "@/services/app/api/storefront";
+import { catalog as liveCatalog } from "@/services/app/api/catalog";
+import { sampleCatalog, sampleStorefront } from "@/lib/sample-shop";
+import { sampleShop } from "@/lib/shop-mode";
 import {
   emptyPage,
   type ProductView,
@@ -10,6 +12,8 @@ import {
 } from "@/lib/commerce";
 import type { Pageable } from "@/server/repository/types";
 import type { DomainState, ListArgs } from "./types";
+const api = sampleShop ? sampleCatalog : liveCatalog;
+const storefront = sampleShop ? sampleStorefront : liveStorefront;
 export const domain = model<DomainState>({
   home: query({ initialData: null, queryFn: () => storefront.find() }),
   list: query<Pageable<ProductView>, ListArgs>({

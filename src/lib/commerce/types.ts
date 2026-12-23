@@ -142,6 +142,8 @@ export type SettingsView = {
 export type CartView = {
   items: {
     skuId: string;
+    productId: string;
+    image: ImageAsset | null;
     name: string;
     optionLabel: string;
     quantity: number;

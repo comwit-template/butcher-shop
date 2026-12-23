@@ -1,8 +1,11 @@
 import { action } from "@comwit/state";
-import { cart as api } from "@/services/app/api/cart";
+import { cart as liveCart } from "@/services/app/api/cart";
+import { sampleCart } from "@/lib/sample-shop";
+import { sampleShop } from "@/lib/shop-mode";
 import { mutate } from "@/lib/commerce-state";
 import { cart } from "../model";
 import type { CartActions } from "../types";
+const api = sampleShop ? sampleCart : liveCart;
 export const manageActions = action<CartActions>(({ state }) => {
   class CartActions {
     private model = state(cart);

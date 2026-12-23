@@ -4,6 +4,7 @@ import {
   formatOptions,
   formatOrderNumber,
 } from "@/lib/commerce";
+import { sampleData } from "@/lib/sample-shop";
 import { kstCompactDateTime } from "@/lib/kst";
 import type {
   ProductView,
@@ -178,3 +179,18 @@ export function listQuery<T>(
     error: state === "error" ? "데이터를 불러오지 못했습니다." : null,
   };
 }
+
+/** 견본 상품과 진열을 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터. */
+export const filledShop = {
+  products: sampleData.products,
+  categories: sampleData.categories,
+  storefront: {
+    banners: sampleData.home.banners,
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+  },
+};

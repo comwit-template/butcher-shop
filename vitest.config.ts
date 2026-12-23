@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    env: { NEXT_PUBLIC_SHOP_MODE: "live" },
     testTimeout: 15000,
     fileParallelism: false,
     restoreMocks: true,

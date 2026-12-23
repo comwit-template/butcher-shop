@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import { sampleShop } from "@/lib/shop-mode";
+import { ShopFooter } from "@/services/app/_components/shop-footer";
+import { SampleAccount } from "./sample-account";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
@@ -10,10 +13,14 @@ export default function Account() {
     actions: s.actions,
   }));
   return (
-    <AppScreen bar="tab" title="내 계정">
-      <main className="shop-section">
-        <h1 className="shop-page-title">내 계정</h1>
-        {user.me ? (
+    <AppScreen>
+      <main className="shop-section shop-section-page">
+        <h1 className="shop-page-title">
+          {sampleShop ? "주문 내역" : "내 계정"}
+        </h1>
+        {sampleShop ? (
+          <SampleAccount />
+        ) : user.me ? (
           <div className="space-y-6">
             <p>{user.me.name}</p>
             <Button asChild>
@@ -38,6 +45,7 @@ export default function Account() {
           </div>
         )}
       </main>
+      <ShopFooter />
     </AppScreen>
   );
 }

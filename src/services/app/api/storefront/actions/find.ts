@@ -21,6 +21,8 @@ async function _find(): Promise<StorefrontView> {
     const collections = await Promise.all(
       content.collections.map(async (section) => ({
         title: section.title,
+        layout: section.layout,
+        image: section.image,
         products: (
           await Promise.all(
             [...new Set(section.productIds)].map(async (id) => {

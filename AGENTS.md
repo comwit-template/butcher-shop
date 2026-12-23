@@ -24,13 +24,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 
 ---
 
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, guides MCP resource setup and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
-
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -224,6 +217,23 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Sample shop
+
+The shop opens without a database. `src/lib/shop-mode.ts` decides: unless
+`NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and `useCart` read `src/lib/sample-shop`
+and the cart and orders stay in the visitor's browser. Until then, change products,
+prices, banners and home sections in `src/lib/sample-shop/items.ts` and photos in
+`public/sample/`.
+
+To start selling: connect Database and Storage through the MCP, apply migrations
+after approval, set the admin path and account, enter products and Settings → 홈
+배너 · 진열, replace `src/lib/shop-info.ts` with the real business details, then set
+`NEXT_PUBLIC_SHOP_MODE=live` with `upsert_envs` and publish. The screens stay the
+same. Never add a second mock path or connect sample orders to payment.
+
+"원산지: 국내산" lines in a product description become the fact table on the detail
+page, and a weight in the option name ("300g") gives the 100g price.
 
 ## Shop UI routing
 

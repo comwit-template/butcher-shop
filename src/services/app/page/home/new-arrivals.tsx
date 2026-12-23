@@ -24,7 +24,7 @@ export function NewArrivals() {
 
   return (
     <section className="shop-section">
-      <h2>{storefrontText.newArrivals}</h2>
+      <h2 className="shop-section-title">{storefrontText.newArrivals}</h2>
       <ul className="shop-product-grid">
         {list.data.items.map((product) => (
           <li key={product.id}>

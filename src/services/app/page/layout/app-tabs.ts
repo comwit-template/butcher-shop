@@ -1,9 +1,5 @@
-import {
-  HouseIcon,
-  SearchIcon,
-  ListIcon,
-  UserRoundIcon,
-} from "@comwit/ui/icons";
+import { HouseIcon, SearchIcon, UserRoundIcon } from "@comwit/ui/icons";
+import { ShoppingCart } from "lucide-react";
 import type { AppTab } from "@/lib/components/ui/tab-bar";
 
 /**
@@ -14,7 +10,7 @@ import type { AppTab } from "@/lib/components/ui/tab-bar";
 export const APP_TABS: readonly AppTab[] = [
   { href: "/", label: "홈", icon: HouseIcon },
   { href: "/products", label: "상품", icon: SearchIcon },
-  { href: "/cart", label: "장바구니", icon: ListIcon },
+  { href: "/cart", label: "장바구니", icon: ShoppingCart },
   { href: "/account", label: "내 계정", icon: UserRoundIcon },
 ];
 

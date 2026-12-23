@@ -281,7 +281,7 @@ function Toaster({ ...props }: ToasterProps) {
 
   return (
     <Sonner
-      position={isMobile ? 'top-center' : 'top-right'}
+      position={isMobile ? 'top-center' : 'bottom-right'}
       // Sonner uses mobileOffset only at 600px or below. Set both offsets so larger mobile widths up to 767px use the same spacing.
       offset={isMobile ? MOBILE_OFFSET : { top: 24, right: 24 }}
       mobileOffset={MOBILE_OFFSET}

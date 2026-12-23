@@ -22,13 +22,17 @@ export async function find() {
 }
 export async function save(input: StorefrontInput) {
   const db = await getDb();
-  for (const banner of input.banners) {
+  const images = [
+    ...input.banners.map((banner) => banner.image),
+    ...input.collections.flatMap((section) => section.image ?? []),
+  ];
+  for (const image of images) {
     const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");
     ensure(
-      base && banner.image.url.startsWith(`${base}/products/`),
-      "업로드한 배너 이미지만 사용할 수 있습니다.",
+      base && image.url.startsWith(`${base}/products/`),
+      "업로드한 이미지만 사용할 수 있습니다.",
     );
-    const key = decodeURIComponent(banner.image.url.slice(base.length + 1));
+    const key = decodeURIComponent(image.url.slice(base.length + 1));
     const [asset] = await db
       .select()
       .from(mediaAssets)
@@ -40,8 +44,8 @@ export async function save(input: StorefrontInput) {
         ),
       );
     ensure(
-      asset?.image === JSON.stringify(banner.image),
-      "검증이 완료된 배너 이미지를 선택해주세요.",
+      asset?.image === JSON.stringify(image),
+      "검증이 완료된 이미지를 선택해주세요.",
     );
   }
   await db

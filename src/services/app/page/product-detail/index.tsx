@@ -1,16 +1,18 @@
 "use client";
 
+import { Fragment } from "react";
+import { pricePer100g, splitDescription } from "@/lib/product-text";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { Purchase } from "./purchase";
+import { RelatedProducts } from "./related";
 import { ProductNotFound } from "./not-found";
 
 export { ProductDetailSkeleton } from "./skeleton";
 export { ProductNotFound } from "./not-found";
 
-// 빈 깡통. 파생 프로젝트에서 섹션 파일로 나눠 채운다(page.ai.md). 담기는 useCart.actions.
-//
 // 진입 셋이 같은 `.suspend(id)` 한 줄을 탄다(state.ai.md → Detail seed).
 //   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO), 결과는 클라 캐시로 스트리밍.
 //   - 목록에서 소프트 내비: detail 모델의 `seed` 가 list 캐시의 항목을 찾아 바로 그린다(`isPartial: true`, 스켈레톤 없음).
@@ -38,34 +40,58 @@ export default function ProductDetail({
 
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
+  const { text, facts } = splitDescription(product.description);
+  const per100g = pricePer100g(product.skus[0]);
   const purchase = (
     <Purchase key={product.id} product={product} mobile={isMobile} />
   );
   return (
-    <main
-      aria-busy={catalog.detail.isPartial}
-      className="shop-detail"
-      data-mobile={isMobile || undefined}
-    >
-      <div className="shop-gallery">
-        {product.images.map((image, index) => (
-          <img
-            key={image.url}
-            src={image.url}
-            width={image.width}
-            height={image.height}
-            alt={`${product.name} ${index + 1}`}
-            loading={index === 0 ? "eager" : "lazy"}
+    <>
+      <main
+        aria-busy={catalog.detail.isPartial}
+        className="shop-detail"
+        data-mobile={isMobile || undefined}
+      >
+        <div className="shop-gallery">
+          {product.images.map((image, index) => (
+            <img
+              key={image.url}
+              src={image.url}
+              width={image.width}
+              height={image.height}
+              alt={`${product.name} ${index + 1}`}
+              loading={index === 0 ? "eager" : "lazy"}
+            />
+          ))}
+        </div>
+        <section className="shop-product-info">
+          <h1>{product.name}</h1>
+          <p className="shop-price">
+            {product.skus[0]?.priceLabel ?? product.priceLabel}
+            {per100g && <small>100g {per100g}</small>}
+          </p>
+          {text && <p className="shop-description">{text}</p>}
+          {facts.length > 0 && (
+            <dl className="shop-facts">
+              {facts.map((fact) => (
+                <Fragment key={fact.name}>
+                  <dt>{fact.name}</dt>
+                  <dd>{fact.value}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          )}
+          {!isMobile && purchase}
+        </section>
+        {product.categoryId && (
+          <RelatedProducts
+            productId={product.id}
+            categoryId={product.categoryId}
           />
-        ))}
-      </div>
-      <section className="shop-product-info">
-        <h1>{product.name}</h1>
-        <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
-        {!isMobile && purchase}
-      </section>
-      {isMobile && purchase}
-    </main>
+        )}
+        {isMobile && purchase}
+      </main>
+      {!isMobile && <ShopFooter />}
+    </>
   );
 }

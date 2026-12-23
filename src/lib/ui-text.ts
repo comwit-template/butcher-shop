@@ -220,5 +220,5 @@ export const storefrontText = {
     "order-detail": "주문 상세",
   },
   empty: "표시할 상품이 없습니다.",
-  newArrivals: "새 상품",
+  newArrivals: "새로 들어온 상품",
 } as const;

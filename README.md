@@ -1,6 +1,20 @@
-# SKU 쇼핑몰 공용 템플릿
+# 고깃결 쇼핑몰 템플릿
 
-고객 디자인은 담지 않습니다. 고객 라우트(`/`, `/products`, `/products/[id]`, `/cart`, `/checkout`, `/checkout/result`, `/login`, `/signup`, `/account`, `/account/orders`, `/account/orders/[id]`)는 제목만 있는 빈 깡통 컴포넌트이고, 상품·장바구니·주문·결제 API와 state, 운영 어드민은 완성된 상태로 제공합니다. 파생 프로젝트는 이 템플릿을 복사한 뒤 `.storybook/stories/design-system/design.mdx`와 `src/app/globals.css`의 프로젝트 테마 블록을 자기 브랜드에 맞게 고치고 고객 화면을 채웁니다.
+부위와 100g 가격으로 고르는 정육 쇼핑몰입니다. 상품, 가격, 원산지, 가게 정보는 모두 견본이며 사진은 AI로 만들었습니다.
+
+- 화면: 홈, 상품 목록과 검색, 상품 상세, 장바구니, 주문서, 주문 내역. PC와 휴대폰 화면이 따로 맞춰져 있습니다.
+- DB 없이 바로 열립니다. 이때 장바구니와 주문은 방문자의 브라우저에만 남고 결제와 배송은 없습니다.
+- 실제로 팔 때는 `NEXT_PUBLIC_SHOP_MODE=live` 로 바꿉니다. 준비 순서는 `AGENTS.md`의 Sample shop 에 있습니다.
+
+| 바꿀 것 | 파일 |
+| --- | --- |
+| 상품, 배너, 홈 진열 | `src/lib/sample-shop/items.ts` |
+| 사진 | `public/sample/` |
+| 가게 정보 | `src/lib/shop-info.ts` |
+| 이름과 소개 | `src/app/layout.tsx`, `src/lib/pwa/config.ts` |
+| 색과 글씨 | `src/app/globals.css` |
+
+[comwit/template](https://github.com/comwit/template)의 `shop` 브랜치에서 시작했습니다. 아래는 원본 쇼핑몰 기능 설명입니다. 간판 글씨는 [도현](https://fonts.google.com/specimen/Do+Hyeon)(SIL Open Font License)입니다.
 
 ## 앱 업데이트
 
@@ -23,13 +37,6 @@
 기본 범위는 단일 판매자, 원화 실물상품, 주문당 한 개의 송장입니다. 가상계좌·정기결제·다중 창고·쿠폰·교환 자동화는 포함하지 않습니다. 카드/간편결제는 `useCheckout.actions.pay()`의 `method: "CARD"`로 요청합니다.
 
 ## 실행
-
-소스는 `comwit/template`의 `shop` 브랜치입니다. 공통 기본 템플릿은 같은 저장소의 `main` 브랜치에서 관리합니다.
-
-```bash
-git clone --branch shop --single-branch https://github.com/comwit/template.git my-shop
-cd my-shop
-```
 
 ```bash
 pnpm install
