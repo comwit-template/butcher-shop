@@ -176,6 +176,26 @@ export const shipmentSchema = z.object({
     .max(80)
     .regex(/^[a-zA-Z0-9-]+$/),
 });
+/** 식당·단체용 대량 주문 문의. */
+export const inquirySchema = z.object({
+  organization: z
+    .string()
+    .trim()
+    .min(1, "상호나 단체 이름을 적어 주세요.")
+    .max(60),
+  name: z.string().trim().min(1, "담당자 이름을 적어 주세요.").max(30),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+ -]{8,20}$/, "연락처를 숫자로 적어 주세요."),
+  items: z
+    .string()
+    .trim()
+    .min(2, "필요한 고기와 양을 적어 주세요.")
+    .max(1000, "1,000자까지 적을 수 있어요."),
+  schedule: z.string().trim().max(60).default(""),
+});
+export const inquiryStatusSchema = z.enum(["new", "done"]);
 export const listFilterSchema = z.object({
   categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
@@ -189,6 +209,8 @@ export type ConfirmInput = z.infer<typeof confirmSchema>;
 export type RefundInput = z.infer<typeof refundSchema>;
 export type ShipmentInput = z.infer<typeof shipmentSchema>;
 export type Address = z.infer<typeof addressSchema>;
+export type InquiryInput = z.infer<typeof inquirySchema>;
+export type InquiryStatus = z.infer<typeof inquiryStatusSchema>;
 export type ListFilter = z.infer<typeof listFilterSchema>;
 export type SkuOption = z.infer<typeof optionSchema>;
 export type PaymentMode = "test" | "live";
@@ -207,7 +229,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,

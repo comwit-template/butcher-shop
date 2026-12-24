@@ -13,6 +13,7 @@ import type {
   PaymentView,
   DashboardView,
   CustomerView,
+  InquiryView,
   SettingsView,
 } from "@/lib/commerce";
 import type { ListQuery } from "@/services/admin/_components/commerce";
@@ -181,6 +182,17 @@ export function listQuery<T>(
 }
 
 /** 견본 상품과 진열을 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터. */
+export const inquiry: InquiryView = {
+  id: "0195aa00-9999-7999-8999-999999999999",
+  organization: "예시식당",
+  name: "홍길동",
+  phone: "00000000000",
+  items: "삼겹살 1.5cm 20kg\n한우 국거리 10kg",
+  schedule: "매주 화요일 오전",
+  status: "new",
+  statusLabel: "새 문의",
+  createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
+};
 export const filledShop = {
   products: sampleData.products.map((item) => ({
     ...item,

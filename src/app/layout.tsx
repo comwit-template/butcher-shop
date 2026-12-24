@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+import "@fontsource/black-han-sans/400.css";
 import "@fontsource/do-hyeon/400.css";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
+import { PWA_CONFIG } from "@/lib/pwa";
 import { config } from "@/server/config";
 import { RootLayout } from "@/lib/layout";
 import { ReactGrabInit } from "@/lib/components/react-grab-init";
@@ -33,17 +35,16 @@ export const viewport: Viewport = {
 /**
  * SEO & Open Graph Metadata
  *
- * 가게 이름과 소개를 바꿀 때 `src/lib/pwa/config.ts`, `src/lib/shop-info.ts` 도 함께 바꾼다.
+ * 가게 이름은 `src/lib/shop-info.ts`, 소개는 `src/lib/pwa/config.ts` 에서 바꾼다.
  * metadataBase와 서비스별 값은 SEO 설정 단계에서 추가합니다. 기본 메타데이터는
  * Cache Components가 정적 App Shell에 포함할 수 있도록 요청 데이터에 의존하지 않습니다.
  */
 export const metadata: Metadata = {
   title: {
-    default: "살살로인 | 부위별로 고르는 정육점",
-    template: "%s | 살살로인",
+    default: `${PWA_CONFIG.name} | 한우·한돈 직접 판매`,
+    template: `%s | ${PWA_CONFIG.name}`,
   },
-  description:
-    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+  description: PWA_CONFIG.description,
   manifest: "/manifest.webmanifest",
   metadataBase: config.SITE_URL ? new URL(config.SITE_URL) : undefined,
 
@@ -51,19 +52,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    title: "살살로인",
-    description:
-    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
-    siteName: "살살로인",
+    title: PWA_CONFIG.name,
+    description: PWA_CONFIG.description,
+    siteName: PWA_CONFIG.name,
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 
   // Twitter Card metadata
   twitter: {
     card: "summary_large_image",
-    title: "살살로인",
-    description:
-    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+    title: PWA_CONFIG.name,
+    description: PWA_CONFIG.description,
   },
 
   // Additional metadata

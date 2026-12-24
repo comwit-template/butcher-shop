@@ -1,5 +1,6 @@
 /**
- * 견본 상품. 이름·가격·원산지는 모두 예시이며 실제 판매 상품이 아니다.
+ * 견본 상품. 이름·가격·원산지·등급은 모두 예시이며 실제 판매 상품이 아니다.
+ * 등급, 도축일, 이력번호는 실제 값으로 오해하지 않게 "(견본)"을 붙이고 번호는 0으로 채운다.
  * 설명의 "이름: 값" 줄은 상품 상세에서 표로 나온다(`src/lib/product-text.ts`).
  */
 export const groups = [
@@ -23,6 +24,9 @@ type Item = {
   storage: "냉장" | "냉동" | "실온";
   use: string;
   text: string;
+  /** 썰기 전 부위. 국내산 소·돼지고기는 등급과 이력 정보가 함께 나온다. */
+  cut?: string;
+  grade?: string;
   /** 고를 수 있는 팩 수. */
   packs?: readonly number[];
 };
@@ -37,6 +41,8 @@ export const items: readonly Item[] = [
     grams: 300,
     price: 56700,
     origin: hanwoo,
+    cut: "등심",
+    grade: "1++등급",
     storage: "냉장",
     use: "구이, 스테이크",
     text: "마블링이 고르게 퍼진 가운데 부분만 2cm로 썰었어요. 센 불에 앞뒤로 한 번씩만 구워 보세요.",
@@ -48,6 +54,8 @@ export const items: readonly Item[] = [
     grams: 200,
     price: 45800,
     origin: hanwoo,
+    cut: "안심",
+    grade: "1++등급",
     storage: "냉장",
     use: "스테이크, 아이 반찬",
     text: "기름이 적고 결이 고와서 가장 부드러운 부위예요. 3cm로 두툼하게 썰어 스테이크로 굽기 좋습니다.",
@@ -59,6 +67,8 @@ export const items: readonly Item[] = [
     grams: 300,
     price: 52500,
     origin: hanwoo,
+    cut: "채끝",
+    grade: "1++등급",
     storage: "냉장",
     use: "구이, 스테이크",
     text: "살코기는 담백하고 가장자리 기름은 고소해요. 다 구운 뒤 결 반대 방향으로 썰면 더 부드럽습니다.",
@@ -70,6 +80,8 @@ export const items: readonly Item[] = [
     grams: 200,
     price: 47600,
     origin: hanwoo,
+    cut: "안창살",
+    grade: "1++등급",
     storage: "냉장",
     use: "구이",
     text: "소 한 마리에서 조금만 나오는 부위예요. 결이 굵어 씹을수록 육향이 진합니다.",
@@ -81,6 +93,8 @@ export const items: readonly Item[] = [
     grams: 300,
     price: 28500,
     origin: hanwoo,
+    cut: "차돌박이",
+    grade: "1+등급",
     storage: "냉동",
     use: "구이, 찌개, 볶음",
     text: "2mm로 얇게 썰어 금세 익어요. 구워 먹고 남은 건 된장찌개에 넣어 보세요.",
@@ -92,6 +106,8 @@ export const items: readonly Item[] = [
     grams: 600,
     price: 109800,
     origin: hanwoo,
+    cut: "등심, 안심, 채끝",
+    grade: "1++등급",
     storage: "냉장",
     use: "구이, 손님상",
     text: "꽃등심, 안심, 채끝을 200g씩 담았어요. 서너 명이 부위를 비교하며 먹기 좋은 양입니다.",
@@ -104,6 +120,8 @@ export const items: readonly Item[] = [
     grams: 400,
     price: 25200,
     origin: hanwoo,
+    cut: "앞다리",
+    grade: "1등급",
     storage: "냉장",
     use: "불고기, 볶음, 전골",
     text: "기름기 적은 앞다리살을 얇게 썰었어요. 양념하지 않은 고기라 집에서 쓰는 양념에 바로 재우면 됩니다.",
@@ -115,6 +133,8 @@ export const items: readonly Item[] = [
     grams: 300,
     price: 19800,
     origin: hanwoo,
+    cut: "양지",
+    grade: "1등급",
     storage: "냉장",
     use: "국, 탕, 장조림",
     text: "한입 크기로 썰어 바로 냄비에 넣으면 돼요. 미역국은 40분, 뭇국은 30분이면 국물이 우러납니다.",
@@ -126,6 +146,8 @@ export const items: readonly Item[] = [
     grams: 500,
     price: 18500,
     origin: handon,
+    cut: "삼겹살",
+    grade: "1+등급",
     storage: "냉장",
     use: "구이, 수육",
     text: "살과 기름의 층이 고른 부분을 1.5cm로 썰었어요. 겉은 바삭하고 속은 촉촉하게 구워집니다.",
@@ -137,6 +159,8 @@ export const items: readonly Item[] = [
     grams: 500,
     price: 17500,
     origin: handon,
+    cut: "목심",
+    grade: "1+등급",
     storage: "냉장",
     use: "구이, 스테이크",
     text: "기름이 적당히 섞여 퍽퍽하지 않아요. 두툼하게 썰어 캠핑 숯불구이로도 좋습니다.",
@@ -148,6 +172,8 @@ export const items: readonly Item[] = [
     grams: 300,
     price: 17700,
     origin: handon,
+    cut: "항정살",
+    grade: "1+등급",
     storage: "냉장",
     use: "구이",
     text: "아삭하게 씹히는 식감이 특징이에요. 파채나 와사비를 곁들이면 끝까지 느끼하지 않습니다.",
@@ -159,6 +185,8 @@ export const items: readonly Item[] = [
     grams: 800,
     price: 25600,
     origin: handon,
+    cut: "등갈비",
+    grade: "1+등급",
     storage: "냉장",
     use: "찜, 바비큐, 김치찜",
     text: "뼈 사이 살을 넉넉히 남겨 손질했어요. 끓는 물에 5분 데친 뒤 양념에 조려 주세요.",
@@ -170,6 +198,7 @@ export const items: readonly Item[] = [
     grams: 500,
     price: 44500,
     origin: "호주산 양고기",
+    cut: "갈비",
     storage: "냉동",
     use: "구이, 손님상",
     text: "뼈 끝을 깔끔하게 다듬은 양갈비 한 덩이예요. 뼈 사이를 썰어 한 대씩 구우면 됩니다.",
@@ -182,6 +211,7 @@ export const items: readonly Item[] = [
     grams: 240,
     price: 11800,
     origin: "호주산 양고기",
+    cut: "다리",
     storage: "냉동",
     use: "구이, 안주",
     text: "한입 크기로 썬 양고기를 꼬치에 끼웠어요. 팬이나 에어프라이어에 구워 큐민 소금에 찍어 드세요.",
@@ -249,6 +279,8 @@ export const items: readonly Item[] = [
     grams: 1000,
     price: 189000,
     origin: hanwoo,
+    cut: "등심, 채끝, 앞다리, 양지",
+    grade: "1++등급",
     storage: "냉장",
     use: "명절, 감사 선물",
     text: "꽃등심, 채끝, 불고기감, 국거리를 250g씩 나무 상자에 담았어요. 초록 보자기로 싸서 보냅니다.",
@@ -261,6 +293,7 @@ export const items: readonly Item[] = [
     grams: 1600,
     price: 98000,
     origin: "소갈비 미국산",
+    cut: "갈비",
     storage: "냉동",
     use: "명절, 온 가족 식사",
     text: "세 대씩 붙은 갈비를 1.6kg 담았어요. 양념하지 않은 고기라 받는 분 입맛에 맞춰 재울 수 있습니다.",
@@ -305,7 +338,7 @@ export const items: readonly Item[] = [
 export const banners = [
   {
     image: "banner-hanwoo",
-    title: "오늘 저녁은\n살살 녹는 한우",
+    title: "오늘 썬 한우,\n100g 가격 그대로",
     alt: "흰 종이에 올린 한우 꽃등심과 채끝",
     href: "/products?category=beef",
     color: "#144530",

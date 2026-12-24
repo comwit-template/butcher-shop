@@ -28,7 +28,9 @@
   --line: #e2e7df;
   --line-strong: #cdd5ca;
   --card-radius: 10px;
-  /* 간판 글씨. 가게 이름, 배너, 진열 제목, 가격표에만 쓴다. */
+  /* 간판 글씨. 가게 이름과 배너 문구에만 쓴다. */
+  --logo-font: "Black Han Sans", var(--font-sans);
+  /* 안내판 글씨. 진열 제목과 가격표에 쓴다. */
   --sign-font: "Do Hyeon", var(--font-sans);
 }
 
@@ -83,7 +85,7 @@
   height: 84px;
 }
 .shop-wordmark {
-  font-family: var(--sign-font);
+  font-family: var(--logo-font);
   font-size: 38px;
   line-height: 1;
   color: var(--brand);
@@ -125,6 +127,9 @@
   display: flex;
   align-items: center;
   border-bottom: 3px solid transparent;
+}
+.shop-menu a[href="/inquiry"] {
+  margin-left: auto;
 }
 .shop-menu a:hover,
 .shop-menu a[aria-current] {
@@ -194,7 +199,7 @@
   gap: 28px;
 }
 .shop-banner-copy strong {
-  font-family: var(--sign-font);
+  font-family: var(--logo-font);
   font-weight: 400;
   font-size: clamp(38px, 5vw, 76px);
   line-height: 1.16;
@@ -438,6 +443,11 @@
   border-block: 1px solid var(--border);
   font-size: 16px;
 }
+@media (min-width: 1100px) {
+  .shop-facts {
+    grid-template-columns: 76px 1fr 76px 1fr;
+  }
+}
 .shop-facts dt {
   color: var(--muted-foreground);
 }
@@ -639,6 +649,35 @@
   color: var(--brand-foreground);
 }
 
+/* 대량 주문 문의 */
+.shop-inquiry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 48px;
+}
+.shop-inquiry form {
+  display: grid;
+  gap: 20px;
+}
+.shop-inquiry-lead {
+  margin-bottom: 28px;
+  color: var(--soft-foreground);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.shop-bulk {
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line-strong);
+  align-items: center;
+}
+.shop-bulk p {
+  color: var(--foreground);
+  font-size: 17px;
+  font-weight: 600;
+}
+
 /* 가게 정보 */
 .shop-footer {
   margin-top: 96px;
@@ -777,7 +816,8 @@
     scroll-snap-align: start;
     object-fit: contain;
   }
-  .shop-basket {
+  .shop-basket,
+  .shop-inquiry {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }

@@ -491,3 +491,25 @@ export const storefrontContent = sqliteTable(
   },
   (t) => [uniqueIndex("storefront_content_slug_uq").on(t.slug)],
 );
+
+/** 식당·단체용 대량 주문 문의. 로그인 없이 남긴다. */
+export const inquiries = sqliteTable(
+  "inquiries",
+  {
+    id: id(),
+    organization: text("organization").notNull(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    items: text("items").notNull(),
+    schedule: text("schedule").notNull().default(""),
+    status: text("status", { enum: ["new", "done"] })
+      .notNull()
+      .default("new"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("inquiries_date_idx").on(t.createdAt, t.id),
+    index("inquiries_status_idx").on(t.status, t.createdAt),
+    index("inquiries_phone_idx").on(t.phone, t.createdAt),
+  ],
+);

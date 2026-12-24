@@ -185,3 +185,15 @@ export type NotificationView = {
   canRetry: boolean;
   canReconcile: boolean;
 };
+
+export type InquiryView = {
+  id: string;
+  organization: string;
+  name: string;
+  phone: string;
+  items: string;
+  schedule: string;
+  status: "new" | "done";
+  statusLabel: string;
+  createdLabel: string;
+};

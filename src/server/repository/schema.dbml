@@ -536,3 +536,23 @@ Table storefront_content {
   updated_at integer [not null]
   deleted_at integer
 }
+
+// 식당·단체용 대량 주문 문의. 회원과 연결하지 않는다.
+Table inquiries {
+  id text [pk, not null]
+  organization text [not null]
+  name text [not null]
+  phone text [not null]
+  items text [not null]
+  schedule text [not null, default: '']
+  status text [not null, default: 'new', note: 'new | done']
+  created_at integer [not null]
+  updated_at integer [not null]
+  deleted_at integer
+
+  indexes {
+    (created_at, id)
+    (status, created_at)
+    (phone, created_at)
+  }
+}

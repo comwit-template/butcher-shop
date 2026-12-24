@@ -3,6 +3,8 @@ import {
   sampleCart,
   sampleCatalog,
   sampleData,
+  sampleInquiries,
+  sampleInquiry,
   sampleOrders,
 } from "@/lib/sample-shop";
 import { pricePer100g, splitDescription } from "@/lib/product-text";
@@ -89,4 +91,38 @@ it("splits facts out of a description and prices 100g from the option weight", (
   expect(label("300g", 56700)).toBe("18,900원");
   expect(label("1.6kg · 2팩", 98000)).toBe("6,125원");
   expect(label("블랙 · M", 29000)).toBeNull();
+});
+
+it("shows grade and trace lines only as obvious samples", () => {
+  const facts = (id: string) =>
+    Object.fromEntries(
+      splitDescription(
+        sampleData.products.find((product) => product.id === id)!.description,
+      ).facts.map((fact) => [fact.name, fact.value]),
+    );
+  expect(facts("striploin")).toEqual({
+    부위: "채끝",
+    등급: "1++등급 (견본)",
+    원산지: "국내산 한우",
+    도축일: "0000.00.00 (견본)",
+    이력번호: "0000-0000-0000 (견본)",
+    보관: "냉장",
+    쓰임: "구이, 스테이크",
+  });
+  for (const { id, categoryId } of sampleData.products)
+    expect("이력번호" in facts(id), id).toBe(
+      ["beef", "pork"].includes(categoryId ?? "") || id === "gift",
+    );
+});
+
+it("keeps a bulk order inquiry in the browser only", async () => {
+  const input = {
+    organization: "예시식당",
+    name: "홍길동",
+    phone: "00000000000",
+    items: "삼겹살 20kg",
+    schedule: "",
+  };
+  await sampleInquiry.create(input);
+  expect(sampleInquiries.findAll()).toEqual([input]);
 });

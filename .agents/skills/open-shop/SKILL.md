@@ -7,7 +7,7 @@ description: Turn the sample shop into a real one the owner can edit. Connects d
 
 The tables, migrations and admin already exist; only the database and storage are
 not connected. What visitors see now is a sample from `src/lib/sample-shop`, and
-their cart and orders stay in their own browser. This skill moves the same shop
+their cart, orders and bulk order inquiries stay in their own browser. This skill moves the same shop
 into the database, so the screens stay as they are and the owner edits them.
 
 Run it from start to finish. "DB 연동해줘" or "스토리지 연동해줘" alone also means all of it:
@@ -49,7 +49,8 @@ Run only the missing steps. Never print environment values.
    `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
 6. **Admin account.** The owner chooses the login ID and password. Follow
    `src/services/admin/.ai.md` and never invent or show them.
-7. **Shop details.** Ask for the real business details in `src/lib/shop-info.ts`.
+7. **Shop details.** Ask for the real business details in `src/lib/shop-info.ts`,
+   including the livestock sales registration number (축산물판매업 신고번호).
    Until they are given, keep the placeholders and say they are still placeholders.
 8. **Check, then publish.** Locally confirm the home, a product and the admin
    product list show the same products. Run `pnpm run validate`, commit, push,
@@ -59,7 +60,9 @@ Run only the missing steps. Never print environment values.
 
 - The shop looks the same. Give the full admin address and say where things are:
   상품과 SKU for products, photos, options and prices; 재고 for stock; 연결 설정 for
-  banners and home sections.
+  banners and home sections; 대량 주문 문의 for inquiries from restaurants and groups.
+- Grade, slaughter date and trace number are "이름: 값" lines in the product description.
+  The copied ones end with "(견본)" and must be replaced or removed before selling.
 - The copied products and stock are examples. Name what must be replaced before
   selling: products, prices, origins, stock and business details. The photos are AI-made.
 - Orders open only after payment is set up. Until then checkout shows that payment

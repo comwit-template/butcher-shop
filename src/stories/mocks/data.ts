@@ -8,6 +8,7 @@ import type {
   OrderView,
   PaymentView,
   CustomerView,
+  InquiryView,
   SettingsView,
   DashboardView,
 } from "@/lib/commerce";
@@ -17,6 +18,7 @@ import {
   order,
   payment,
   customer,
+  inquiry,
   settings,
   dashboard,
 } from "../fixtures";
@@ -28,6 +30,7 @@ export type MockData = {
   orders: OrderView[];
   payments: PaymentView[];
   customers: CustomerView[];
+  inquiries: InquiryView[];
   notifications: NotificationView[];
   movements: Record<string, MovementView[]>;
   cart: Record<string, number>;
@@ -52,6 +55,7 @@ export function createMockData(): MockData {
     orders: [order],
     payments: [payment],
     customers: [customer],
+    inquiries: [inquiry],
     movements: {},
     cart: { [product.skus[0].id]: 2 },
     storefront: emptyStorefront(),

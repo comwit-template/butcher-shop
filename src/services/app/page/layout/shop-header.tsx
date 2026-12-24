@@ -49,6 +49,7 @@ function StoreNavigation({ showMenu }: { showMenu: boolean }) {
               {category.name}
             </Link>
           ))}
+          <Link href="/inquiry">대량 주문 문의</Link>
         </nav>
       )}
     </header>

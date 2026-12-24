@@ -27,11 +27,11 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 ## Current state: sample shop, database not connected
 
 - The tables, migrations and admin are ready. **The database and storage are not
-  connected yet**, and every product, price, origin and stock number on screen is a
+  connected yet**, and every product, price, grade, origin and stock number on screen is a
   sample. Photos are AI-made.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and
-  `useCart` read `src/lib/sample-shop`, and the cart and orders stay in the visitor's
-  browser. There is no login or payment.
+  `useCart` read `src/lib/sample-shop`, and the cart, orders and bulk order inquiries stay in the
+  visitor's browser. There is no login or payment.
 - Until then, change products, prices, banners and home sections in
   `src/lib/sample-shop/items.ts`, photos in `public/sample/` and business details in
   `src/lib/shop-info.ts`.
@@ -52,7 +52,10 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Never add a second mock path or connect sample orders to payment.
 
 "원산지: 국내산" lines in a product description become the fact table on the detail
-page, and a weight in the option name ("300g") gives the 100g price.
+page, and a weight in the option name ("300g") gives the 100g price. Grade, slaughter date
+and trace number are such lines too. In the sample they end with "(견본)" and use zeros: never
+invent real-looking ones, and never show a certification mark the owner has not proved.
+Bulk order inquiries from `/inquiry` are saved in `inquiries` and answered in the admin.
 
 ---
 

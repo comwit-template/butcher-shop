@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "1d62b105283ca72d882a5311d72fec8ac1b47f3a3e371547dbf53fda6d1eaa82",
+    "src/server/db/schema.ts": "d0231955e9d61faa883a3a1a14b69b1da30f91a4890902d6a130554c41fbb92f",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -932,6 +932,98 @@
       ],
       "foreignKeys": [],
       "indexes": []
+    },
+    {
+      "name": "inquiries",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "organization",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "items",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "schedule",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "created_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "updated_at",
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "integer",
+          "nullable": true,
+          "primaryKey": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "inquiries_date_idx",
+          "unique": false,
+          "columns": [
+            "created_at",
+            "id"
+          ]
+        },
+        {
+          "name": "inquiries_status_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "created_at"
+          ]
+        },
+        {
+          "name": "inquiries_phone_idx",
+          "unique": false,
+          "columns": [
+            "phone",
+            "created_at"
+          ]
+        }
+      ]
     },
     {
       "name": "inventory_movements",
@@ -2584,6 +2676,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(admin)/admin/(dashboard)/inquiries/page.tsx",
+      "path": "/admin/inquiries",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(admin)/admin/(dashboard)/inventory/page.tsx",
       "path": "/admin/inventory",
       "intercepted": false
@@ -2631,6 +2728,11 @@
     {
       "file": "src/app/(app)/checkout/result/page.tsx",
       "path": "/checkout/result",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/inquiry/page.tsx",
+      "path": "/inquiry",
       "intercepted": false
     },
     {

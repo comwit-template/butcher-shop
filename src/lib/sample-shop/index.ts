@@ -2,11 +2,14 @@ import {
   formatMoney,
   type CartView,
   type CategoryView,
+  type InquiryInput,
   type ProductView,
 } from "@/lib/commerce";
+import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { CartAPI } from "@/services/app/api/cart";
+import type { InquiryAPI } from "@/services/app/api/inquiry";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
 import { banners, collections, groups, items } from "./items";
 
@@ -31,6 +34,21 @@ function weight(grams: number) {
   return grams >= 1000 ? `${grams / 1000}kg` : `${grams}g`;
 }
 
+/** 상세 화면의 표가 되는 "이름: 값" 줄. 관리자 상품 설명에서 같은 형식으로 고친다. */
+function facts(item: (typeof items)[number]) {
+  return [
+    item.cut && `부위: ${item.cut}`,
+    item.grade && `등급: ${item.grade} (견본)`,
+    `원산지: ${item.origin}`,
+    item.grade && "도축일: 0000.00.00 (견본)",
+    item.grade && "이력번호: 0000-0000-0000 (견본)",
+    `보관: ${item.storage}`,
+    `쓰임: ${item.use}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 const products: ProductView[] = items.map((item) => {
   const skus = (item.packs ?? [1, 2, 3]).map((count) => {
     const optionLabel =
@@ -52,7 +70,7 @@ const products: ProductView[] = items.map((item) => {
     id: item.id,
     slug: item.id,
     name: item.name,
-    description: `${item.text}\n\n원산지: ${item.origin}\n보관: ${item.storage}\n쓰임: ${item.use}`,
+    description: `${item.text}\n\n${facts(item)}`,
     categoryId: item.group,
     status: "active",
     statusLabel: "판매 중",
@@ -76,7 +94,7 @@ export function sampleCategoryImage(slug: string) {
 }
 
 const home: StorefrontView = {
-  name: "살살로인",
+  name: shopInfo.company,
   categories,
   banners: banners.map((banner) => ({
     ...banner,
@@ -127,6 +145,7 @@ export const sampleCatalog: CatalogAPI = {
 
 const CART_KEY = "sample-shop-cart";
 const ORDER_KEY = "sample-shop-orders";
+const INQUIRY_KEY = "sample-shop-inquiries";
 function read<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
@@ -215,5 +234,18 @@ export const sampleOrders = {
     );
     localStorage.removeItem(CART_KEY);
     return order;
+  },
+};
+
+/** 견본 문의도 접수되지 않고 이 브라우저에만 남는다. */
+export const sampleInquiries = {
+  findAll: () => read<InquiryInput[]>(INQUIRY_KEY, []),
+};
+export const sampleInquiry: InquiryAPI = {
+  async create(input) {
+    localStorage.setItem(
+      INQUIRY_KEY,
+      JSON.stringify([input, ...sampleInquiries.findAll()].slice(0, 10)),
+    );
   },
 };
