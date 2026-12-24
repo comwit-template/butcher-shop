@@ -845,6 +845,11 @@
   }
 }
 
+/* 옵션 창과 메뉴처럼 글을 읽는 창은 뒤가 비치지 않게 한다. */
+:root {
+  --glass-dense-opacity: 0.96;
+  --glass-panel-opacity: 0.94;
+}
 /* 아래로 지나가는 글자가 하단 탭 글자와 겹쳐 읽히지 않게 유리를 진하게 한다. */
 [data-slot="bottom-nav"] {
   --glass-opacity: 0.94;
