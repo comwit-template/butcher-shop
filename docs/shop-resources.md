@@ -40,6 +40,8 @@ setup tools disappear once bound, and another installation may not expose them.
    data only when authorized. Schema migration remains a separate explicit
    approval: generate SQL, review/summarize it, then migrate only after approval.
    Do not seed, charge a payment, send a notification or deploy as part of setup.
+   Exception: inside the `open-shop` skill the user's request to connect is the
+   approval for creation, migration, seeding and publishing. Continue its steps.
 
 Never mark a resource connected based solely on writing `.env` or calling setup.
 Check the ready binding and any needed synchronization result. If the user chooses

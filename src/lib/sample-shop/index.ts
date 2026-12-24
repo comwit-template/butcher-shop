@@ -76,7 +76,7 @@ export function sampleCategoryImage(slug: string) {
 }
 
 const home: StorefrontView = {
-  name: "고깃결",
+  name: "살살로인",
   categories,
   banners: banners.map((banner) => ({
     ...banner,

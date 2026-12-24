@@ -14,7 +14,7 @@ const context = vi.hoisted(() => ({ db: null as Database | null }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
 vi.mock("@/server/config", () => ({
   config: {
-    SHOP_NAME: "고깃결",
+    SHOP_NAME: "살살로인",
     COMWIT_STORAGE_PUBLIC_BASE_URL: "https://assets.invalid",
   },
 }));

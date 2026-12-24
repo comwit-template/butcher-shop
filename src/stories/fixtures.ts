@@ -182,7 +182,10 @@ export function listQuery<T>(
 
 /** 견본 상품과 진열을 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터. */
 export const filledShop = {
-  products: sampleData.products,
+  products: sampleData.products.map((item) => ({
+    ...item,
+    createdLabel: product.createdLabel,
+  })),
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,

@@ -305,7 +305,7 @@ export const items: readonly Item[] = [
 export const banners = [
   {
     image: "banner-hanwoo",
-    title: "오늘 저녁은\n한우로 구워요",
+    title: "오늘 저녁은\n살살 녹는 한우",
     alt: "흰 종이에 올린 한우 꽃등심과 채끝",
     href: "/products?category=beef",
     color: "#144530",

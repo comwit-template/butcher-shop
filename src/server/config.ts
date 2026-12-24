@@ -65,7 +65,7 @@ export const config = {
     return process.env.PAYMENT_MODE ?? "test";
   },
   get SHOP_NAME() {
-    return process.env.SHOP_NAME ?? "고깃결";
+    return process.env.SHOP_NAME ?? "살살로인";
   },
   get SHOP_SHIPPING_FEE() {
     return process.env.SHOP_SHIPPING_FEE ?? "3000";

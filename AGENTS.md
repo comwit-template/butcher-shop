@@ -24,6 +24,38 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 
 ---
 
+## Current state: sample shop, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every product, price, origin and stock number on screen is a
+  sample. Photos are AI-made.
+- `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and
+  `useCart` read `src/lib/sample-shop`, and the cart and orders stay in the visitor's
+  browser. There is no login or payment.
+- Until then, change products, prices, banners and home sections in
+  `src/lib/sample-shop/items.ts`, photos in `public/sample/` and business details in
+  `src/lib/shop-info.ts`.
+- After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
+  and publish once more. Without it, share images point to `localhost`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the shop is
+  running on samples with no database or photo storage yet, and give this message to copy:
+
+  > 지금은 견본으로 열려 있는 쇼핑몰이야. 데이터베이스와 사진 저장소를 연결하고,
+  > 견본 상품과 재고, 홈 배너와 진열을 관리자로 그대로 옮겨 줘.
+  > 관리자 계정과 가게 정보는 나한테 물어보고, 다 되면 실제 상점으로 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
+- "DB 연동해줘", "스토리지 연동해줘", the message above, or a request to edit products in the
+  admin, start selling or take orders all mean the whole `open-shop` skill: connect both,
+  copy this sample with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- Never add a second mock path or connect sample orders to payment.
+
+"원산지: 국내산" lines in a product description become the fact table on the detail
+page, and a weight in the option name ("300g") gives the 100g price.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -63,7 +95,7 @@ loads `.env` itself and never imports `config.ts` or `server-only`.
 
 Schema changes: edit `src/server/db/schema.ts`, run `pnpm drizzle-kit generate`,
 read and summarize the generated SQL, and run `pnpm drizzle-kit migrate` only
-after explicit user approval. It applies to the remote Cloud database at once.
+after explicit user approval (a request to connect the database through `open-shop` is one). It applies to the remote Cloud database at once.
 Never edit generated migrations or the database directly. Seed and query only
 through project-owned server-only scripts or repositories, never a CLI.
 
@@ -218,32 +250,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Sample shop
-
-The shop opens without a database. `src/lib/shop-mode.ts` decides: unless
-`NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and `useCart` read `src/lib/sample-shop`
-and the cart and orders stay in the visitor's browser. Until then, change products,
-prices, banners and home sections in `src/lib/sample-shop/items.ts` and photos in
-`public/sample/`.
-
-When the user asks to connect a database or storage, edit products in the admin or
-start selling, use the `open-shop` skill. It connects both, copies the sample shop
-into them with `pnpm seed:catalog` and switches to live, so the screens stay the
-same and the admin edits them.
-
-Never add a second mock path or connect sample orders to payment.
-
-"원산지: 국내산" lines in a product description become the fact table on the detail
-page, and a weight in the option name ("300g") gives the 100g price.
-
 ## Shop UI routing
 
 Before shopping UI work, read `docs/shop-design.md`. Keep the home page driven by
 administrator-managed banners, categories and real product listings. Reuse the
 existing `isMobile` decisions and installed mobile shell/route groups; do not run
 first-time app setup again. Preserve checkout's layout and payment widget lifecycle
-when extending navigation. The `0003` storefront migration is source-only until
-separate authorization to apply it to a target database.
+when extending navigation. No migration in `migrations/` has been applied anywhere yet;
+`open-shop` applies them after the user asks to connect the database.
 
 <!-- comwit:payment-setup -->
 ## Payment continuation

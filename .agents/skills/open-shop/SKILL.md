@@ -5,14 +5,13 @@ description: Turn the sample shop into a real one the owner can edit. Connects d
 
 # Open the shop
 
-The template shows a finished shop without a database: products come from
-`src/lib/sample-shop`, and the cart and orders stay in the visitor's browser.
-This skill moves that same shop into the project's database, so nothing on screen
-changes and the owner can edit everything in the admin.
+The tables, migrations and admin already exist; only the database and storage are
+not connected. What visitors see now is a sample from `src/lib/sample-shop`, and
+their cart and orders stay in their own browser. This skill moves the same shop
+into the database, so the screens stay as they are and the owner edits them.
 
-Before the user asks, do not push it. When they ask to change several products,
-or to receive a real order, say in one sentence that connecting the database lets
-them edit it themselves, and offer to do it.
+Run it from start to finish. "DB 연동해줘" or "스토리지 연동해줘" alone also means all of it:
+copying the sample needs both, so say in one sentence that you will connect both.
 
 ## Check what is already done
 
@@ -26,22 +25,25 @@ Run only the missing steps. Never print environment values.
 
 ## Steps
 
-1. **Ask once.** Say what will be created (a database and a public storage for
-   photos), that the sample products will be copied in as examples, and that the
-   site switches to the real shop at the end. One yes covers steps 2 to 5 for this
-   project. Do not ask again at each step.
+1. **Say what will happen.** A database and a public photo storage will be created, the
+   sample shop copied in, and the site switched to the real shop at the end. When the
+   user asked for the connection, that request is the approval for steps 2 to 8,
+   migration included: start without asking again. When you are the one suggesting it,
+   wait for a yes. Ask for the admin login (step 6) and shop details (step 7) in one
+   message now, and keep working while they answer.
 2. **Connect.** Follow `docs/shop-resources.md`: `setup_database` and
    `setup_storage` with `"public": true`, then run every returned `nextSteps`.
    Keep the existing schema and storage client. Do not install a generic scaffold.
 3. **Create the tables.** Summarize the files in `migrations/`, then run
    `pnpm drizzle-kit migrate`. If tables with other data already exist, stop and
    ask.
-4. **Copy the shop.** Run `pnpm seed:catalog`. If it stops, fix the cause and run it
-   again: it continues where it stopped, and it never overwrites a product the owner
-   edited or a saved home.
+4. **Copy the shop.** Run `pnpm seed:catalog`. It uploads 31 photos and registers 24
+   products in 6 categories with their weight options, prices and stock, 4 banners and
+   5 home sections. If it stops, fix the cause and run it again: it continues where it
+   stopped, and it never overwrites a product the owner edited or a saved home.
 5. **Settings.** Put these in the local `.env` and in `upsert_envs`:
-   `NEXT_PUBLIC_SHOP_MODE=live`, `APP_URL` (the deployed address in `upsert_envs`,
-   the local one in `.env`), `SHOP_NAME`, and different long random values for
+   `NEXT_PUBLIC_SHOP_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
+   `upsert_envs`; the local one in `.env`, without `SITE_URL`), `SHOP_NAME`, and different long random values for
    `APP_AUTH_SECRET` and `ADMIN_AUTH_SECRET` if they are missing. Keep existing
    secrets, since changing them signs everyone out. Set the admin path with
    `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
@@ -55,10 +57,11 @@ Run only the missing steps. Never print environment values.
 
 ## Tell the user
 
-- The shop looks the same, and products, photos, stock, banners and home sections
-  are now edited in the admin. Give the full admin address.
+- The shop looks the same. Give the full admin address and say where things are:
+  상품과 SKU for products, photos, options and prices; 재고 for stock; 연결 설정 for
+  banners and home sections.
 - The copied products and stock are examples. Name what must be replaced before
-  selling: products, prices, origins, stock and business details.
+  selling: products, prices, origins, stock and business details. The photos are AI-made.
 - Orders open only after payment is set up. Until then checkout shows that payment
   is being prepared. Continue with "Payment continuation" in `AGENTS.md` when asked.
 

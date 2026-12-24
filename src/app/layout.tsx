@@ -39,11 +39,11 @@ export const viewport: Viewport = {
  */
 export const metadata: Metadata = {
   title: {
-    default: "고깃결 | 부위별로 고르는 정육점",
-    template: "%s | 고깃결",
+    default: "살살로인 | 부위별로 고르는 정육점",
+    template: "%s | 살살로인",
   },
   description:
-    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
   manifest: "/manifest.webmanifest",
   metadataBase: config.SITE_URL ? new URL(config.SITE_URL) : undefined,
 
@@ -51,18 +51,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    title: "고깃결",
+    title: "살살로인",
     description:
-    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
-    siteName: "고깃결",
+    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+    siteName: "살살로인",
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 
   // Twitter Card metadata
   twitter: {
     card: "summary_large_image",
-    title: "고깃결",
+    title: "살살로인",
     description:
-    "한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
+    "살살 녹는 한우와 한돈을 부위와 100g 가격으로 비교하고 고르는 정육 쇼핑몰",
   },
 
   // Additional metadata

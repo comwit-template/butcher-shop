@@ -6,7 +6,7 @@ import { adminRoutes } from "@/lib/admin-routes";
 import { adminPageDecorators, adminPageParameters } from "./preview";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { adminCatalog } from "../mocks/admin-api/catalog";
-import { product } from "../fixtures";
+import { filledShop, product } from "../fixtures";
 
 const meta = {
   id: "admin-products",
@@ -22,6 +22,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: "목록",
   parameters: { apiMock: { data: { products: productRows } } },
+};
+export const FilledShop: Story = {
+  name: "견본 상품을 옮긴 목록",
+  parameters: { apiMock: { data: filledShop } },
 };
 export const Empty: Story = {
   name: "빈 화면",
