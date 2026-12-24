@@ -5,6 +5,7 @@ import { SAMPLE_SHOPPER, sampleOrders } from "@/lib/sample-shop";
 import type { SampleOrder } from "@/lib/sample-shop";
 import { Button } from "@/lib/components/ui/button";
 import { formatMoney } from "@/lib/commerce";
+import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useCart } from "@/services/app/state/cart";
 import { CartSummary } from "../cart/summary";
 
@@ -14,6 +15,7 @@ export function SampleCheckout() {
     cart: s.cart.load(SAMPLE_SHOPPER).data,
     actions: s.actions,
   }));
+  const hydrated = useHydrated();
   const [order, setOrder] = useState<SampleOrder | null>(null);
   if (order)
     return (
@@ -31,7 +33,7 @@ export function SampleCheckout() {
         </Button>
       </main>
     );
-  if (!cart)
+  if (!hydrated || !cart)
     return (
       <p role="status" className="shop-section">
         주문서를 준비하고 있어요.

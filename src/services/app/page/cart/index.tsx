@@ -8,6 +8,7 @@ import { Alert } from "@/lib/components/ui/alert";
 import { formatMoney } from "@/lib/commerce";
 import { Quantity } from "@/services/app/_components/quantity";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
+import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useShopperId } from "@/services/app/_components/use-shopper-id";
 import { CartSummary } from "./summary";
 
@@ -36,8 +37,9 @@ function CartItems({ shopperId }: { shopperId: string }) {
     busy: s.isSaving,
     actions: s.actions,
   }));
-  const cart = state.cart.data;
-  if (state.cart.isError)
+  const hydrated = useHydrated();
+  const cart = hydrated ? state.cart.data : null;
+  if (hydrated && state.cart.isError)
     return (
       <Alert tone="destructive">
         장바구니를 불러오지 못했습니다.
