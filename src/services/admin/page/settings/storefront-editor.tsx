@@ -17,7 +17,11 @@ import { TextField } from "@/lib/components/ui/text-field";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Alert } from "@/lib/components/ui/alert";
 import { Pager } from "@/lib/components/ui/pager";
-import { AdminPage, AdminSection } from "@/services/admin/_components";
+import {
+  AdminPage,
+  AdminSection,
+  PhotoPicker,
+} from "@/services/admin/_components";
 
 const layoutLabel: Record<CollectionLayout, string> = {
   grid: "상품만",
@@ -127,26 +131,21 @@ function Editor({ initial }: { initial: StorefrontInput }) {
           없으면 상품이 바로 이어집니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
-          <TextField
+          <PhotoPicker
             label="배너 이미지 추가"
             helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
-          >
-            <Input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              disabled={draft.banners.length >= 12}
-              onChange={(event) => {
-                void upload(event.target.files?.[0], (old, image) => ({
-                  ...old,
-                  banners: [
-                    ...old.banners,
-                    { image, alt: "", href: "/products", enabled: false },
-                  ],
-                }));
-                event.target.value = "";
-              }}
-            />
-          </TextField>
+            busy={media.busy}
+            disabled={draft.banners.length >= 12}
+            onFile={(file) =>
+              void upload(file, (old, image) => ({
+                ...old,
+                banners: [
+                  ...old.banners,
+                  { image, alt: "", href: "/products", enabled: false },
+                ],
+              }))
+            }
+          />
           {draft.banners.map((banner, index) => (
             <section
               key={banner.image.url + index}
@@ -296,21 +295,18 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 ))}
               </div>
               {collection.layout === "photo" && (
-                <TextField label="큰 사진">
-                  <Input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(event) => {
-                      void upload(event.target.files?.[0], (old, image) => ({
-                        ...old,
-                        collections: old.collections.map((item, i) =>
-                          i === index ? { ...item, image } : item,
-                        ),
-                      }));
-                      event.target.value = "";
-                    }}
-                  />
-                </TextField>
+                <PhotoPicker
+                  label="큰 사진"
+                  busy={media.busy}
+                  onFile={(file) =>
+                    void upload(file, (old, image) => ({
+                      ...old,
+                      collections: old.collections.map((item, i) =>
+                        i === index ? { ...item, image } : item,
+                      ),
+                    }))
+                  }
+                />
               )}
               {collection.layout === "photo" && collection.image && (
                 <img

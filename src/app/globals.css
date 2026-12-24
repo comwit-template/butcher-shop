@@ -844,3 +844,16 @@
     gap: 16px;
   }
 }
+
+/* 아래로 지나가는 글자가 하단 탭 글자와 겹쳐 읽히지 않게 유리를 진하게 한다. */
+[data-slot="bottom-nav"] {
+  --glass-opacity: 0.94;
+  --glass-blur: 16px;
+}
+/* 뒤로 가기 막대. 내려도 본문이 비치지 않게 바탕을 채운다. */
+[data-slot="app-bar"] {
+  background: var(--background);
+}
+[data-slot="app-bar"] > .glass-fade {
+  display: none;
+}

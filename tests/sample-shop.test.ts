@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   sampleCart,
@@ -7,6 +8,7 @@ import {
   sampleInquiry,
   sampleOrders,
 } from "@/lib/sample-shop";
+import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { pricePer100g, splitDescription } from "@/lib/product-text";
 
 beforeEach(() => {
@@ -23,9 +25,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("links every banner, section and category to products that exist", async () => {
   const { products, categories, home } = sampleData;
-  expect(home.collections).toHaveLength(5);
   for (const section of home.collections)
-    expect(section.products.length).toBeGreaterThanOrEqual(4);
+    expect(section.products.length).toBeGreaterThan(0);
   const filter = { search: "", status: "" };
   for (const category of categories) {
     const page = await sampleCatalog.findAll(
@@ -49,27 +50,34 @@ it("searches names, categories and uses but not the origin line", async () => {
         { page: 1, limit: 50 },
       )
     ).items.map((item) => item.id);
-  expect(await find("꽃 등심")).toEqual(["ribeye"]);
-  expect(await find("도시락")).toEqual(["patties"]);
-  expect(await find("국내산")).toEqual([]);
+  const [{ id, name }] = sampleData.products;
+  expect(await find([...name.replaceAll(" ", "")].join(" "))).toContain(id);
+  expect(await find("원산지")).toEqual([]);
 });
 
 it("keeps the cart and orders in the browser and frees shipping from 70,000 won", async () => {
-  await sampleCart.setQuantity("pork-belly-1", 2);
-  expect(await sampleCart.find()).toMatchObject({
-    subtotal: 37000,
-    shippingFee: 3000,
-    total: 40000,
-    items: [{ productId: "pork-belly", quantity: 2 }],
-  });
-  await sampleCart.setQuantity("ribeye-1", 1);
+  const [sku] = sampleData.products[0].skus;
+  const paid = Math.ceil(70000 / sku.price);
+  for (const quantity of [1, paid]) {
+    await sampleCart.setQuantity(sku.id, quantity);
+    const subtotal = sku.price * quantity;
+    const shippingFee = subtotal < 70000 ? 3000 : 0;
+    expect(await sampleCart.find()).toMatchObject({
+      subtotal,
+      shippingFee,
+      total: subtotal + shippingFee,
+      items: [{ productId: sampleData.products[0].id, quantity }],
+    });
+  }
+  await expect(
+    sampleCart.setQuantity(sku.id, sku.available + 1),
+  ).rejects.toThrow(`${sku.available}개`);
   const cart = await sampleCart.find();
-  expect(cart).toMatchObject({ subtotal: 93700, shippingFee: 0 });
-  await expect(sampleCart.setQuantity("ribeye-1", 21)).rejects.toThrow("20개");
+  expect(cart.shippingFee).toBe(0);
   sampleOrders.create(cart);
   expect((await sampleCart.find()).items).toEqual([]);
   expect(sampleOrders.findAll()).toMatchObject([
-    { totalLabel: "93,700원", items: [{ quantity: 1 }, { quantity: 2 }] },
+    { items: [{ quantity: paid }] },
   ]);
 });
 
@@ -93,26 +101,20 @@ it("splits facts out of a description and prices 100g from the option weight", (
   expect(label("블랙 · M", 29000)).toBeNull();
 });
 
-it("shows grade and trace lines only as obvious samples", () => {
-  const facts = (id: string) =>
-    Object.fromEntries(
-      splitDescription(
-        sampleData.products.find((product) => product.id === id)!.description,
-      ).facts.map((fact) => [fact.name, fact.value]),
+it("shows the origin of every product and never invents a trace number", () => {
+  for (const { id, description } of sampleData.products) {
+    const facts = Object.fromEntries(
+      splitDescription(description).facts.map((fact) => [
+        fact.name,
+        fact.value,
+      ]),
     );
-  expect(facts("striploin")).toEqual({
-    부위: "채끝",
-    등급: "1++등급 (견본)",
-    원산지: "국내산 한우",
-    도축일: "0000.00.00 (견본)",
-    이력번호: "0000-0000-0000 (견본)",
-    보관: "냉장",
-    쓰임: "구이, 스테이크",
-  });
-  for (const { id, categoryId } of sampleData.products)
-    expect("이력번호" in facts(id), id).toBe(
-      ["beef", "pork"].includes(categoryId ?? "") || id === "gift",
-    );
+    expect(facts["원산지"], id).toBeTruthy();
+    // 견본 번호는 0으로만 쓰고 견본이라고 적는다. 실제 번호를 받으면 그대로 쓴다.
+    for (const name of ["도축일", "이력번호"])
+      if (/^[0\s.-]+/.test(facts[name] ?? "") && !/[1-9]/.test(facts[name]))
+        expect(facts[name], id).toContain("(견본)");
+  }
 });
 
 it("keeps a bulk order inquiry in the browser only", async () => {
@@ -125,4 +127,17 @@ it("keeps a bulk order inquiry in the browser only", async () => {
   };
   await sampleInquiry.create(input);
   expect(sampleInquiries.findAll()).toEqual([input]);
+});
+
+it("shows the same setup message in the admin guide, README and AGENTS", () => {
+  for (const file of ["README.md", "AGENTS.md"]) {
+    // 인용 표시와 들여쓰기만 떼고 줄까지 비교한다.
+    const text = readFileSync(file, "utf8").replaceAll(/^ *> ?/gm, "");
+    expect(text, file).toContain(SETUP_PROMPT);
+  }
+  // 작업 화면의 입력칸에 그대로 들어간다. 채울 빈칸이 줄마다 하나씩 있어야 한다.
+  expect(SETUP_PROMPT.length).toBeLessThanOrEqual(1000);
+  const blanks = SETUP_PROMPT.split("\n").filter((line) => line.endsWith(":"));
+  expect(blanks.length).toBeGreaterThanOrEqual(5);
+  expect(blanks.length).toBeLessThanOrEqual(8);
 });

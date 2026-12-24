@@ -68,7 +68,10 @@ async function uploaded() {
 
 it("moves the whole sample shop into the database with the same home, order and stock", async () => {
   const photos = await uploaded();
-  expect(await seedCatalog(photos)).toEqual({ added: 24, homeKept: false });
+  expect(await seedCatalog(photos)).toEqual({
+    added: sampleData.products.length,
+    homeKept: false,
+  });
   const home = await find();
   const names = (view: Pick<typeof home, "collections">) =>
     view.collections.map((section) => [
@@ -83,8 +86,10 @@ it("moves the whole sample shop into the database with the same home, order and 
   expect(home.banners.map((b) => b.title)).toEqual(
     sampleData.home.banners.map((b) => b.title),
   );
-  const beef = home.categories.find((c) => c.slug === "beef")!;
-  expect(home.banners[0].href).toBe("/products?category=" + beef.id);
+  // 배너의 카테고리 주소는 DB 가 새로 매긴 id 로 바뀐다.
+  const [, slug] = sampleData.home.banners[0].href.split("category=");
+  const linked = home.categories.find((c) => c.slug === slug)!;
+  expect(home.banners[0].href).toBe("/products?category=" + linked.id);
   const page = await catalogRepository.findAll(
     { search: "", status: "" },
     { page: 1, limit: 100 },
@@ -104,15 +109,15 @@ it("keeps the owner's edits and stock when it runs again", async () => {
   await seedCatalog(photos);
   const list = () =>
     catalogRepository.findAll(
-      { search: "꽃등심", status: "" },
+      { search: sampleData.products[0].name, status: "" },
       { page: 1, limit: 1 },
     );
-  const [ribeye] = (await list()).items;
+  const [first] = (await list()).items;
   await catalogRepository.save(
     {
-      ...presentProduct(ribeye),
-      name: "우리집 꽃등심",
-      skus: ribeye.skus.map((sku) => ({
+      ...presentProduct(first),
+      name: `우리집 ${first.name}`,
+      skus: first.skus.map((sku) => ({
         id: sku.id,
         code: sku.code,
         options: JSON.parse(sku.options),
@@ -124,6 +129,8 @@ it("keeps the owner's edits and stock when it runs again", async () => {
   );
   expect(await seedCatalog(photos)).toEqual({ added: 0, homeKept: true });
   const [edited] = (await list()).items;
-  expect(edited.name).toBe("우리집 꽃등심");
-  expect(edited.skus.map((sku) => sku.onHand)).toEqual([20, 20, 20]);
+  expect(edited.name).toBe(`우리집 ${first.name}`);
+  expect(edited.skus.map((sku) => sku.onHand)).toEqual(
+    first.skus.map((sku) => sku.onHand),
+  );
 });

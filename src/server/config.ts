@@ -1,4 +1,5 @@
 import "server-only";
+import { shopInfo } from "@/lib/shop-info";
 
 /**
  * Server-side configuration
@@ -65,7 +66,7 @@ export const config = {
     return process.env.PAYMENT_MODE ?? "test";
   },
   get SHOP_NAME() {
-    return process.env.SHOP_NAME || "채끝축산";
+    return process.env.SHOP_NAME || shopInfo.company;
   },
   get SHOP_SHIPPING_FEE() {
     return process.env.SHOP_SHIPPING_FEE ?? "3000";

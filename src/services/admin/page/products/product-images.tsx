@@ -1,9 +1,8 @@
 "use client";
-import { Input } from "@/lib/components/ui/input";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
-import { TextField } from "@/lib/components/ui/text-field";
 import { resizeImageVariants, uploadPresignedImage } from "@/lib/image";
+import { PhotoPicker } from "@/services/admin/_components";
 import { useMedia } from "@/services/admin/state/media";
 import { useAdminCatalog } from "@/services/admin/state/catalog";
 export function ProductImages() {
@@ -43,25 +42,13 @@ export function ProductImages() {
   }
   return (
     <section className="space-y-3">
-      <TextField
+      <PhotoPicker
         label="상품 이미지"
         helperText="업로드 시 자동으로 축소됩니다. 최대 10장입니다."
-      >
-        <Input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          disabled={media.isSaving || catalog.images.length >= 10}
-          onChange={(e) => {
-            void upload(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </TextField>
-      {media.isSaving ? (
-        <p role="status" className="text-body-sm">
-          업로드 중…
-        </p>
-      ) : null}
+        busy={media.isSaving}
+        disabled={catalog.images.length >= 10}
+        onFile={(file) => void upload(file)}
+      />
       {media.error ? <Alert tone="destructive">{media.error}</Alert> : null}
       <div className="flex flex-wrap gap-3">
         {catalog.images.map((image, index) => (

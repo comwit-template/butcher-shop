@@ -27,3 +27,4 @@ export {
   type AdminNavItem,
   type AdminNavGroup,
 } from './admin-shell'
+export { PhotoPicker } from "./photo-picker";
