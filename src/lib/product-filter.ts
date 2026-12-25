@@ -27,8 +27,23 @@ export function cutsOf(product: ProductView) {
     ),
   ];
 }
-const usesOf = (product: ProductView) =>
-  readProduct(product).fact("쓰임").split(/,\s*/).filter(Boolean);
+/** 용도 거르기. "쓰임" 줄의 비슷한 말을 하나로 모은다. */
+const useGroups: readonly (readonly [name: string, uses: readonly string[]])[] =
+  [
+    ["구이", ["구이"]],
+    ["스테이크", ["스테이크"]],
+    ["국거리", ["국거리", "장조림"]],
+    ["불고기", ["불고기", "전골"]],
+    ["수육·찜", ["수육", "찜", "바비큐"]],
+    ["국·탕", ["국", "탕", "찌개"]],
+    ["선물", ["선물"]],
+  ];
+const usesOf = (product: ProductView) => {
+  const uses = readProduct(product).fact("쓰임").split(/,\s*/);
+  return useGroups
+    .filter(([, words]) => words.some((word) => uses.includes(word)))
+    .map(([name]) => name);
+};
 
 const priceRanges = {
   "2만 원까지": [0, 20_000],
@@ -78,7 +93,9 @@ export function filterChoices(
       values.some((value) => inRange(ranges, key, value)),
     );
   return {
-    use: [...new Set(products.flatMap(usesOf))],
+    use: useGroups
+      .map(([name]) => name)
+      .filter((name) => products.some((item) => usesOf(item).includes(name))),
     thickness: sortValues(skus.flatMap((sku) => thicknessOf(sku) ?? [])),
     weight: used(weightRanges, skus.map(gramsOf)),
     price: used(

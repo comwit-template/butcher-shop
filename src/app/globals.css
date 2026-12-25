@@ -947,7 +947,7 @@
 .shop-order-facts dt {
   color: var(--muted-foreground);
 }
-.shop-dialog {
+.shop-sheet.shop-dialog {
   padding-inline: 0;
   padding-bottom: 0;
 }
@@ -2101,7 +2101,8 @@
   --glass-panel-opacity: 1;
 }
 [data-glass] {
-  background-color: var(--background);
+  background: var(--background) !important;
+  box-shadow: 0 12px 48px rgb(28 27 26 / 0.18) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
