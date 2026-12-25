@@ -27,7 +27,19 @@ vi.mock("@ssgoi/react", () => ({
 vi.mock("@/services/app/state/user", () => ({
   useUser: Object.assign(() => null, { hydrate() {} }),
 }));
-vi.mock("@/services/app/state/cart", () => ({ useCart: () => ({}) }));
+vi.mock("@/services/app/state/cart", () => ({
+  useCart: (select: (state: unknown) => unknown) => {
+    const cart = { data: null, load: () => ({ data: null }) };
+    return select({ isSaving: false, error: null, actions: {}, cart });
+  },
+}));
+vi.mock("@/services/app/state/coupons", () => ({ useCoupons: () => ({}) }));
+vi.mock("@/services/app/state/reviews", () => ({
+  useReviews: () => ({
+    summary: { data: null },
+    list: { data: { items: [] } },
+  }),
+}));
 vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: (select: (state: unknown) => unknown) => {
     const home = { data: { name: "Store" } };

@@ -1,24 +1,41 @@
 import {
   formatMoney,
   formatOptions,
+  formatPriceRange,
   type CartView,
   type CategoryView,
   type InquiryInput,
   type ProductView,
 } from "@/lib/commerce";
 import { shopInfo } from "@/lib/shop-info";
-import type { StorefrontView } from "@/lib/storefront";
+import type { SectionView, StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { InquiryAPI } from "@/services/app/api/inquiry";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
-import { collections, faqs, groups, guides, items } from "./items";
+import {
+  sampleContentApis,
+  sampleHomeContent,
+  sampleNotices,
+  sampleReviews,
+  spendSampleCoupon,
+} from "./content";
+import {
+  CART_KEY,
+  FREE_SHIPPING_FROM,
+  linesOf,
+  SHIPPING_FEE,
+  shippingFor,
+} from "./bag";
+import { read, write } from "./browser";
+import { collections, groups, items } from "./items";
+
 import { photo, scenesOf } from "./photos";
+
+export { sampleNotices, sampleReviews };
 
 /** 로그인 없이 쓰는 견본 손님. 장바구니 캐시 키로만 쓴다. */
 export const SAMPLE_SHOPPER = "sample-shopper";
-const SHIPPING_FEE = 3000;
-const FREE_SHIPPING_FROM = 70000;
 
 const categories: CategoryView[] = groups.map(({ id, name }) => ({
   id,
@@ -89,53 +106,82 @@ function skusOf(item: (typeof items)[number]) {
   );
 }
 
-const products: ProductView[] = items.map((item) => ({
-  id: item.id,
-  slug: item.id,
-  name: item.name,
-  description: `${item.text}\n\n${facts(item)}`,
-  categoryId: item.group,
-  status: "active",
-  statusLabel: "판매 중",
-  images: [
-    photo(item.id),
-    ...scenesOf({ ...item, thickness: item.thickness?.[0] }),
-  ],
-  skus: skusOf(item),
-  priceLabel: formatMoney(item.price),
-  createdLabel: "",
-}));
+const products: ProductView[] = items.map((item) => {
+  const skus = skusOf(item);
+  return {
+    id: item.id,
+    slug: item.id,
+    name: item.name,
+    description: `${item.text}\n\n${facts(item)}`,
+    categoryId: item.group,
+    status: "active",
+    statusLabel: "판매 중",
+    images: [
+      photo(item.id),
+      ...scenesOf({ ...item, thickness: item.thickness?.[0] }),
+    ],
+    skus,
+    priceLabel: formatPriceRange(skus.map((sku) => sku.price)),
+    createdLabel: "",
+  };
+});
 const productById = new Map(products.map((product) => [product.id, product]));
 const pick = (ids: readonly string[]) =>
   ids.flatMap((id) => productById.get(id) ?? []);
 
-const home: StorefrontView = {
-  name: shopInfo.company,
-  categories,
-  banners: [],
-  collections: collections.map(({ ids, ...section }) => ({
-    ...section,
-    image: "image" in section ? photo(section.image) : undefined,
-    mobileImage:
-      "mobileImage" in section ? photo(section.mobileImage) : undefined,
-    products: pick(ids),
-  })),
-  shipping: { fee: SHIPPING_FEE, freeFrom: FREE_SHIPPING_FROM },
-  announcements: [{ text: shopInfo.dispatch, href: "" }],
-  guides: guides.map(({ image, productId, ...guide }) => ({
-    ...guide,
-    image: photo(image),
-    href: `/products/${productId}#cooking`,
-  })),
-  faqs: [...faqs],
-};
+/** 기획전 기간과 띠 안내가 오늘에 맞게 나오도록 부를 때마다 만든다. */
+function home(): StorefrontView {
+  const { events, eventProductIds, articles, ...content } = sampleHomeContent();
+  const sections = collections.flatMap((section): SectionView[] => {
+    const { title, layout } = section;
+    if (layout === "events")
+      return events.length
+        ? [{ type: "events", title, events, products: pick(eventProductIds) }]
+        : [];
+    if (layout === "articles")
+      return articles.length ? [{ type: "articles", title, articles }] : [];
+    return [
+      {
+        type: "products",
+        source: "manual",
+        title,
+        layout,
+        image: "image" in section ? photo(section.image) : undefined,
+        mobileImage:
+          "mobileImage" in section ? photo(section.mobileImage) : undefined,
+        text: "text" in section ? section.text : "",
+        href: "href" in section ? section.href : "",
+        products: pick(section.ids),
+      },
+    ];
+  });
+  return {
+    name: shopInfo.company,
+    categories,
+    banners: [],
+    sections,
+    shipping: { fee: SHIPPING_FEE, freeFrom: FREE_SHIPPING_FROM },
+    ...content,
+  };
+}
 
-/** 스토리에서 같은 화면을 apiMock 데이터로 그릴 때 쓴다. */
-export const sampleData = { products, categories, home };
+/** 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
+export const sampleData = {
+  products,
+  categories,
+  get home() {
+    return home();
+  },
+};
 
 export const sampleStorefront: StorefrontAPI = {
-  find: async () => structuredClone(home),
+  find: async () => structuredClone(home()),
 };
+export const {
+  events: sampleEvents,
+  articles: sampleArticles,
+  coupons: sampleCoupons,
+} = sampleContentApis(productById);
 
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
@@ -164,44 +210,16 @@ export const sampleCatalog: CatalogAPI = {
   },
 };
 
-const CART_KEY = "sample-shop-cart";
 const ORDER_KEY = "sample-shop-orders";
 const INQUIRY_KEY = "sample-shop-inquiries";
-function read<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback;
-  } catch {
-    // 손으로 고치거나 깨진 값은 빈 장바구니로 시작한다.
-    return fallback;
-  }
-}
-
 export const sampleCart: CartAPI = {
   async find() {
-    const quantities = read<Record<string, number>>(CART_KEY, {});
-    const lines: CartView["items"] = products.flatMap((product) =>
-      product.skus
-        .filter((sku) => quantities[sku.id] > 0)
-        .map((sku) => ({
-          skuId: sku.id,
-          productId: product.id,
-          image: product.images[0] ?? null,
-          name: product.name,
-          optionLabel: sku.optionLabel,
-          quantity: quantities[sku.id],
-          available: sku.available,
-          unitPrice: sku.price,
-          priceLabel: sku.priceLabel,
-          purchasable: sku.available >= quantities[sku.id],
-        })),
-    );
+    const lines = linesOf(products);
     const subtotal = lines.reduce(
       (sum, line) => sum + line.unitPrice * line.quantity,
       0,
     );
-    const shippingFee =
-      lines.length && subtotal < FREE_SHIPPING_FROM ? SHIPPING_FEE : 0;
+    const shippingFee = shippingFor(subtotal);
     const total = subtotal + shippingFee;
     return {
       items: lines,
@@ -222,7 +240,7 @@ export const sampleCart: CartAPI = {
     const next = { ...read<Record<string, number>>(CART_KEY, {}) };
     if (quantity) next[skuId] = quantity;
     else delete next[skuId];
-    localStorage.setItem(CART_KEY, JSON.stringify(next));
+    write(CART_KEY, next);
   },
 };
 
@@ -235,7 +253,10 @@ export type SampleOrder = {
 /** 견본 주문은 결제 없이 이 브라우저에만 남는다. */
 export const sampleOrders = {
   findAll: () => read<SampleOrder[]>(ORDER_KEY, []),
-  create(cart: CartView): SampleOrder {
+  create(
+    cart: CartView,
+    coupon?: { id: string; discount: number } | null,
+  ): SampleOrder {
     const order: SampleOrder = {
       id: String(Date.now()),
       orderedLabel: new Date().toLocaleDateString("ko-KR", {
@@ -247,13 +268,11 @@ export const sampleOrders = {
         optionLabel,
         quantity,
       })),
-      totalLabel: cart.totalLabel,
+      totalLabel: formatMoney(cart.total - (coupon?.discount ?? 0)),
     };
-    localStorage.setItem(
-      ORDER_KEY,
-      JSON.stringify([order, ...sampleOrders.findAll()].slice(0, 10)),
-    );
-    localStorage.removeItem(CART_KEY);
+    if (coupon) spendSampleCoupon(coupon.id);
+    write(ORDER_KEY, [order, ...sampleOrders.findAll()].slice(0, 10));
+    write(CART_KEY, {});
     return order;
   },
 };
@@ -264,9 +283,6 @@ export const sampleInquiries = {
 };
 export const sampleInquiry: InquiryAPI = {
   async create(input) {
-    localStorage.setItem(
-      INQUIRY_KEY,
-      JSON.stringify([input, ...sampleInquiries.findAll()].slice(0, 10)),
-    );
+    write(INQUIRY_KEY, [input, ...sampleInquiries.findAll()].slice(0, 10));
   },
 };

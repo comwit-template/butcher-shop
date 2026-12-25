@@ -16,7 +16,10 @@ import { ProductCard } from "@/services/app/_components/product-card";
 import { Scene } from "@/services/app/_components/scene";
 import { useAddToCart } from "@/services/app/_components/use-add-to-cart";
 
-type Section = StorefrontView["collections"][number];
+type Section = Extract<
+  StorefrontView["sections"][number],
+  { type: "products" }
+>;
 
 /** 가격표와 오늘 써는 고기. 가격표의 부위에 올리면 큰 자리의 고기가 그 부위로 바뀐다. */
 export function FirstScreen({

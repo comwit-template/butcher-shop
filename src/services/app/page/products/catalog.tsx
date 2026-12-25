@@ -13,8 +13,8 @@ import { ProductListSkeleton } from "./skeleton";
 export function Catalog({ params }: { params: URLSearchParams }) {
   const categories = useCatalog((s) => s.categories.suspend());
   const home = useCatalog((s) => s.home.suspend()).data;
-  const board = home?.collections?.find(
-    (section) => section.layout === "board",
+  const [board] = (home?.sections ?? []).flatMap((section) =>
+    section.type === "products" && section.layout === "board" ? section : [],
   );
   const categoryId = params.get("category");
   const selected = categories.data.find((c) => c.id === categoryId);

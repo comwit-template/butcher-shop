@@ -11,7 +11,7 @@ export default function Orders() {
     actions: s.actions,
   }));
   return (
-    <main className="shop-section">
+    <main className="shop-section shop-section-page">
       <h1 className="shop-page-title">주문 내역</h1>
       {state.list.isError ? (
         <p role="alert">주문을 불러오지 못했습니다.</p>
@@ -23,7 +23,7 @@ export default function Orders() {
             {state.list.data.items.map((order) => (
               <li key={order.id}>
                 <Link href={`/account/orders/${order.id}`}>
-                  <strong>{order.number}</strong>
+                  <strong>{order.displayNumber ?? order.number}</strong>
                   <span>{order.createdLabel}</span>
                   <span>{order.statusLabel}</span>
                   <b>{order.totalLabel}</b>

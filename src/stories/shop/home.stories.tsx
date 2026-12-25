@@ -1,25 +1,16 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
-import { Suspense } from "react";
-import Home, {
-  NewArrivals,
-  NewArrivalsSkeleton,
-} from "@/services/app/page/home";
+import { expect, within } from "storybook/test";
+import Home from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
-import { filledShop, product } from "../fixtures";
+import { emptyStorefront, homeSection } from "@/lib/storefront";
+import { filledShop, product, reviewExamples } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
   parameters: { nextjs: { navigation: { pathname: "/" } } },
   render: () => (
     <TopLevelLayout>
-      <Home
-        newArrivals={
-          <Suspense fallback={<NewArrivalsSkeleton />}>
-            <NewArrivals />
-          </Suspense>
-        }
-      />
+      <Home />
     </TopLevelLayout>
   ),
 } satisfies Meta;
@@ -38,13 +29,50 @@ export const ManagedCollection: Story = {
     apiMock: {
       data: {
         storefront: {
-          banners: [],
+          ...emptyStorefront(),
           collections: [
             { title: "관리자가 등록한 진열", productIds: [product.id] },
           ],
         },
       },
     },
+  },
+};
+/** 순서를 바꾸고, 끄고, 대표 리뷰를 건 홈. */
+export const ArrangedSections: Story = {
+  name: "관리자가 정한 홈 구성",
+  parameters: {
+    apiMock: {
+      data: {
+        ...filledShop,
+        storefront: {
+          ...filledShop.storefront,
+          sections: [
+            homeSection("events", { title: "이번 주 기획전" }),
+            homeSection("products", {
+              title: "새로 들어온 고기",
+              source: "new",
+            }),
+            homeSection("reviews"),
+            homeSection("articles", { enabled: false }),
+          ],
+        },
+        content: { ...filledShop.content, reviews: reviewExamples },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "이번 주 기획전" });
+    const titles = canvas
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent)
+      .slice(0, 3);
+    await expect(titles).toEqual([
+      "이번 주 기획전",
+      "새로 들어온 고기",
+      "먹어 본 이야기",
+    ]);
   },
 };
 export const Empty: Story = {
@@ -75,6 +103,7 @@ export const ManagedBanners: Story = {
     apiMock: {
       data: {
         storefront: {
+          ...emptyStorefront(),
           banners: [
             exampleBanner("첫 배너", "#354a63", "/products"),
             {
@@ -83,22 +112,16 @@ export const ManagedBanners: Story = {
             },
             exampleBanner("두 번째 배너", "#455749", "/products/" + product.id),
           ],
-          collections: [],
         },
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = within(
-      await canvas.findByRole("region", { name: "스토어 배너" }),
-    );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
-    await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
+    await expect(await canvas.findByAltText("첫 배너")).toBeVisible();
+    await expect(canvas.queryByAltText("비공개 배너")).toBeNull();
     await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
+      canvas.getByRole("link", { name: "두 번째 배너" }),
     ).toHaveAttribute("href", "/products/" + product.id);
   },
 };

@@ -1,8 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { formatMoney } from "@/lib/commerce";
+import { blockImages } from "@/lib/content";
+import { sampleContentProducts } from "@/lib/sample-shop/content";
+import { sampleContent } from "@/lib/sample-shop/content-items";
 import {
   sampleCart,
   sampleCatalog,
+  sampleCoupons,
+  sampleEvents,
   sampleData,
   sampleInquiries,
   sampleInquiry,
@@ -33,48 +39,71 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it("links every section, tip and category to products that exist", async () => {
-  const { products, categories, home } = sampleData;
-  for (const section of home.collections)
+const productSections = () =>
+  sampleData.home.sections.flatMap((section) =>
+    section.type === "products" ? section : [],
+  );
+
+it("links every section, content page and category to something that exists", async () => {
+  const { products, categories } = sampleData;
+  const content = sampleContent();
+  for (const section of productSections())
     expect(section.products.length, section.title).toBeGreaterThan(0);
-  const filter = { search: "", status: "" };
   for (const category of categories) {
     const page = await sampleCatalog.findAll(
-      { ...filter, categoryId: category.id },
+      { search: "", status: "", categoryId: category.id },
       { page: 1, limit: 20 },
     );
     expect(page.total).toBeGreaterThan(0);
   }
-  for (const section of home.collections)
-    if (section.href)
-      expect(
-        applyFilters(
-          products.filter(
-            (p) =>
-              !section.href!.includes("category=") ||
-              section.href!.endsWith("category=" + p.categoryId),
-          ),
-          new URLSearchParams(section.href.split("?")[1]),
-        ).length,
-        section.href,
-      ).toBeGreaterThan(0);
-  for (const guide of home.guides!) {
-    const product = products.find(
-      (p) => guide.href === `/products/${p.id}#cooking`,
-    )!;
-    expect(readProduct(product).cooking.length, guide.title).toBeGreaterThan(0);
-  }
-  expect(new Set(products.map((p) => p.id)).size).toBe(products.length);
+  const known = [
+    "/notices",
+    "/inquiry",
+    ...content.events.map((event) => "/events/" + event.slug),
+  ];
+  for (const { href } of [...productSections(), ...content.announcements])
+    if (href) expect(known).toContain(href);
+  const ids = products.map((product) => product.id);
+  expect(sampleContentProducts().filter((id) => !ids.includes(id))).toEqual([]);
+  expect(new Set(ids).size).toBe(products.length);
+});
+
+it("keeps three events open and one ended on any day", async () => {
+  const { items } = await sampleEvents.findAll({ page: 1, limit: 20 });
+  expect(items.map((event) => event.phase)).toEqual([
+    "open",
+    "open",
+    "open",
+    "ended",
+  ]);
+  const { menus, announcements } = sampleData.home;
+  expect(Object.values(menus)).toEqual([true, true, true, true, true]);
+  expect(announcements).toHaveLength(2);
+});
+
+it("discounts only grill cuts and stops at the maximum", async () => {
+  await sampleCoupons.claim({ couponId: "GRILL10" });
+  await sampleCart.setQuantity("soup-3", 2);
+  // 국거리만으로는 최소 금액을 채워도 쓸 수 없다.
+  expect((await sampleCoupons.choices()).at(0)?.reason).toBeTruthy();
+  await sampleCart.setQuantity("striploin-2-20", 1);
+  const [choice] = await sampleCoupons.choices();
+  expect(choice).toMatchObject({ discount: 10000, reason: null });
+  const cart = await sampleCart.find();
+  const order = sampleOrders.create(cart, choice);
+  expect(order.totalLabel).toBe(formatMoney(cart.total - 10000));
+  expect((await sampleCoupons.mine())[0].usable).toBe(false);
 });
 
 it("has a file for every photo on the shop", () => {
-  const { products, home } = sampleData;
+  const { events, articles } = sampleContent();
   const photos = [
-    ...products.flatMap((p) => p.images),
-    ...home.collections.flatMap((s) => [s.image, s.mobileImage]),
-    ...home.guides!.map((guide) => guide.image),
+    ...sampleData.products.flatMap((p) => p.images),
+    ...productSections().flatMap((s) => [s.image, s.mobileImage]),
+    ...events.flatMap((e) => [e.image, e.mobileImage, ...blockImages(e.body)]),
+    ...articles.flatMap((a) => [a.image, ...blockImages(a.body)]),
     ...packing.map((step) => photo(step.photo)),
-    ...["t-10", "t-20", "t-30"].map(photo),
+    ...["t-10", "t-20", "t-30", "shop-front"].map(photo),
     ...(["beef", "pork"] as const).flatMap((animal) =>
       Object.values(cookingScenes(animal)!),
     ),
@@ -84,7 +113,7 @@ it("has a file for every photo on the shop", () => {
 });
 
 it("shows the same 100g price on the board, the card and the detail", () => {
-  const [board] = sampleData.home.collections;
+  const [board] = productSections();
   expect(
     Object.fromEntries(
       board.products.map((p) => [boardName(p.name), pricePer100g(p.skus[0])]),
@@ -244,7 +273,7 @@ it("shows the origin of every product and never invents a trace number", () => {
 
 it("never shows a placeholder mark to a visitor", () => {
   const seen = JSON.stringify(
-    [sampleData.products, sampleData.home, shopInfo],
+    [sampleData.products, sampleData.home, sampleContent(), shopInfo],
     (_, value) => (typeof value === "number" ? undefined : value),
   );
   expect(seen).not.toMatch(/견본|0000|HACCP|무항생제|1위|최고/);

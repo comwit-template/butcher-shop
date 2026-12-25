@@ -130,7 +130,7 @@ export function ProductNotes({
 }: {
   product: ProductView;
   info: Info;
-  shipping: StorefrontView["shipping"];
+  shipping: StorefrontView["shipping"] | undefined;
 }) {
   const storage = storageGuide[info.fact("보관")];
   const rows: [string, string][] = [

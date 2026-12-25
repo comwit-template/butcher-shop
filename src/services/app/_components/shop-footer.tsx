@@ -1,7 +1,8 @@
 "use client";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { Wordmark } from "@/lib/components/brand-mark";
+import { useCatalog } from "@/services/app/state/catalog";
 import { shopInfo } from "@/lib/shop-info";
 
 const contacts = [shopInfo.hours, shopInfo.phone, shopInfo.email].filter(
@@ -14,6 +15,13 @@ const details = [
   ["통신판매업", shopInfo.mailOrderNumber],
   ["축산물판매업", shopInfo.livestockSalesNumber],
 ].filter(([, value]) => value);
+
+/** 내용이 있을 때만 나온다. */
+const links = [
+  ["coupons", "쿠폰", "/account/coupons"],
+  ["notices", "공지", "/notices"],
+  ["faqs", "자주 묻는 것", "/faq"],
+] as const;
 
 export function ShopFooter() {
   return (
@@ -28,8 +36,10 @@ export function ShopFooter() {
         <nav aria-label="가게 안내">
           <Link href="/products">전체 상품</Link>
           <Link href="/products?view=price">오늘의 100g 가격</Link>
-          <Link href="/account">주문 내역</Link>
           <Link href="/inquiry">식당·단체 대량 주문</Link>
+          <Suspense fallback={null}>
+            <ContentLinks />
+          </Suspense>
         </nav>
         <dl>
           {details.map(([name, value]) => (
@@ -41,5 +51,17 @@ export function ShopFooter() {
         </dl>
       </div>
     </footer>
+  );
+}
+
+function ContentLinks() {
+  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+  return links.map(
+    ([key, name, href]) =>
+      menus?.[key] && (
+        <Link key={key} href={href}>
+          {name}
+        </Link>
+      ),
   );
 }

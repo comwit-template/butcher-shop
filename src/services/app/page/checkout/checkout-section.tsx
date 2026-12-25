@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { useCheckout, type WidgetSession } from "@/services/app/state/checkout";
+import { CouponPicker, useChosenCoupon } from "./coupon-picker";
 import { AddressSearch } from "@/lib/components/address-search";
 import { Button } from "@/lib/components/ui/button";
 import { TextField } from "@/lib/components/ui/text-field";
@@ -20,7 +21,15 @@ export function CheckoutSection() {
     cart: member ? s.cart.load(member.id) : s.cart,
     busy: s.isSaving || s.cart.isLoading,
   }));
-  const { items = [], total = 0, shippingFee: shipping = 0 } = cart.data ?? {};
+  const {
+    items = [],
+    subtotal = 0,
+    shippingFee: shipping = 0,
+  } = cart.data ?? {};
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const coupon = useChosenCoupon(items, member ? couponId : null);
+  const discount = coupon?.discount ?? 0;
+  const total = subtotal + shipping - discount;
   const { actions, pending, error, widget } = useCheckout((s) => ({
     actions: s.actions,
     widget: member ? s.widget.load(member.id) : s.widget,
@@ -51,7 +60,7 @@ export function CheckoutSection() {
     );
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
+      <h1 className="shop-page-title">주문서</h1>
       {items.map((line) => (
         <div
           key={line.skuId}
@@ -66,8 +75,21 @@ export function CheckoutSection() {
           <b>{formatMoney(line.unitPrice * line.quantity)}</b>
         </div>
       ))}
+      <CouponPicker
+        items={items}
+        selected={coupon?.id ?? null}
+        onChange={(next) => setCouponId(next?.id ?? null)}
+      />
+      {discount > 0 && (
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+          쿠폰 할인<b>-{formatMoney(discount)}</b>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-        배송비<b>{formatMoney(shipping)}</b>
+        배송비<b>{shipping ? formatMoney(shipping) : "무료"}</b>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-4 text-title-md font-bold">
+        합계<strong>{formatMoney(total)}</strong>
       </div>
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
@@ -106,6 +128,7 @@ export function CheckoutSection() {
               const payload = JSON.stringify({
                 items,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 total,
               });
               if (request.current.payload !== payload)
@@ -117,6 +140,7 @@ export function CheckoutSection() {
                 })),
                 expectedTotal: total,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 requestKey: request.current.key,
               });
               if (prepared) await actions.pay(session);

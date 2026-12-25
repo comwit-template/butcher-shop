@@ -497,7 +497,7 @@ export const items: readonly Item[] = [
   },
 ];
 
-/** 홈 구역. 순서대로 나온다. `layout` 은 관리자 진열 모양과 같은 값이다. */
+/** 홈 구역. 순서대로 나온다. `layout` 은 관리자 진열 모양과 같은 값이고, events 와 articles 는 content-items.ts 에서 온다. */
 export const collections = [
   {
     title: "오늘의 100g 가격",
@@ -524,15 +524,7 @@ export const collections = [
     mobileImage: "main-cut-m",
     ids: ["striploin", "ribeye", "pork-belly", "soup", "assorted"],
   },
-  {
-    title: "이번 주 기획전",
-    layout: "photo",
-    image: "event-thick",
-    mobileImage: "event-thick-m",
-    text: "두꺼운 고기 주간\n삼겹살과 목살은 2.5cm, 채끝은 3cm까지 썰어 드려요.",
-    href: "/products?thickness=2.5cm",
-    ids: ["pork-belly", "pork-neck", "striploin"],
-  },
+  { title: "이번 주 기획전", layout: "events", ids: [] },
   {
     title: "저녁에 굽는 고기",
     layout: "row",
@@ -554,49 +546,8 @@ export const collections = [
     image: "event-gift",
     mobileImage: "event-gift-m",
     text: "칸마다 진공 포장해 보자기로 싸서 보내요\n받는 날은 주문할 때 메모에 적어 주세요.",
-    href: "/products?category=gift",
+    href: "/events/new-year-gift",
     ids: ["ribs-gift", "gift-family", "gift"],
   },
+  { title: "굽는 법", layout: "articles", ids: [] },
 ] as const;
-
-/** 굽는 법. 매거진 글이 생기기 전까지 상품의 굽는 법으로 이어진다. */
-export const guides = [
-  {
-    title: "채끝은 왜 두 번 뒤집나요",
-    summary:
-      "2cm와 3cm는 불을 줄이는 때가 달라요. 자르기 전에 쉬는 시간까지 적었습니다.",
-    image: "grill-pan",
-    productId: "striploin",
-  },
-  {
-    title: "삼겹살 1cm와 2.5cm, 다른 고기처럼 굽기",
-    summary: "불판 온도와 자르는 때",
-    image: "grill-pork",
-    productId: "pork-belly",
-  },
-  {
-    title: "양지로 끓이는 맑은 뭇국",
-    summary: "찬물에서 시작해 40분",
-    image: "soup-pot",
-    productId: "soup",
-  },
-] as const;
-
-/** 자주 묻는 것. */
-export const faqs = [
-  {
-    question: "언제 도착하나요?",
-    answer:
-      "평일 오후 2시 전에 주문하면 그날 보내고, 보통 다음 날 받아요. 금요일 오후와 주말 주문은 월요일에 보냅니다.",
-  },
-  {
-    question: "두께를 따로 정할 수 있나요?",
-    answer:
-      "스테이크와 구이 고기는 상품에서 두께를 고르세요. 다른 두께가 필요하면 주문할 때 메모에 적어 주시면 맞춰 썰어요.",
-  },
-  {
-    question: "붉은 물이 고였어요. 괜찮은가요?",
-    answer:
-      "고기에서 나온 육즙이에요. 키친타월로 닦고 구우면 됩니다. 포장이 부풀었거나 냄새가 이상하면 먹지 말고 연락해 주세요.",
-  },
-];

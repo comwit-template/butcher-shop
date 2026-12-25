@@ -256,10 +256,13 @@ export function ProductEditor(props: ProductEditorProps) {
               </AccordionTrigger>
               <AccordionContent className="space-y-4">
                 {" "}
-                <TextField label="상품 설명">
+                <TextField
+                  label="상품 설명"
+                  helperText="'원산지: 국내산 한우'처럼 적은 줄은 표가 됩니다. '부위 이야기:', '써는 이야기:', '굽기 2cm: 센 불, 앞 2분, 뒤 1분 30초, 접시에서 5분'은 상세의 이야기와 굽는 법이 됩니다."
+                >
                   <Textarea
                     value={d.description}
-                    rows={4}
+                    rows={10}
                     maxLength={10000}
                     onChange={(e) =>
                       props.onChange({ ...d, description: e.target.value })

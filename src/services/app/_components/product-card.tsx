@@ -11,6 +11,7 @@ import {
 } from "@/lib/product-text";
 import { Button } from "@/lib/components/ui/button";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { ChooseAndAdd } from "./choose-and-add";
 import { useAddToCart } from "./use-add-to-cart";
 
 /**
@@ -21,12 +22,15 @@ export function ProductCard({
   product,
   time = false,
   line = false,
+  choose = false,
 }: {
   product: ProductView;
   /** 굽는 시간을 함께 적는다. */
   time?: boolean;
   /** 사진을 왼쪽에 작게 두고 글을 옆에 적는다. */
   line?: boolean;
+  /** 바로 담지 않고 두께와 중량을 고르는 창을 연다. */
+  choose?: boolean;
 }) {
   const image = product.images[0];
   const sku = product.skus.find(sellable);
@@ -60,7 +64,15 @@ export function ProductCard({
           {grill && <p className="shop-card-note">{grill}</p>}
         </div>
       </Link>
-      {sku && <QuickAdd name={product.name} skuId={sku.id} />}
+      {sku && (
+        <div className="shop-card-add">
+          {choose ? (
+            <ChooseAndAdd product={product} />
+          ) : (
+            <QuickAdd name={product.name} skuId={sku.id} />
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -68,18 +80,16 @@ export function ProductCard({
 function QuickAdd({ name, skuId }: { name: string; skuId: string }) {
   const cart = useAddToCart();
   return (
-    <div className="shop-card-add">
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        aria-label={name + " 장바구니에 담기"}
-        disabled={cart.busy}
-        onClick={() => void cart.add(skuId)}
-      >
-        담기
-      </Button>
-    </div>
+    <Button
+      variant="plain"
+      size="none"
+      type="button"
+      aria-label={name + " 장바구니에 담기"}
+      disabled={cart.busy}
+      onClick={() => void cart.add(skuId)}
+    >
+      담기
+    </Button>
   );
 }
 

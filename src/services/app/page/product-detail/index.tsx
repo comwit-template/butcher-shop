@@ -9,6 +9,7 @@ import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { Purchase } from "./purchase";
+import { Reviews } from "./reviews";
 import { Gallery } from "./gallery";
 import { ProductNotes, ProductStory } from "./story";
 import { Together } from "./together";
@@ -87,6 +88,7 @@ export default function ProductDetail({
             }
           />
         )}
+        <Reviews key={"reviews" + product.id} productId={product.id} />
         <ProductNotes product={product} info={info} shipping={home?.shipping} />
         {isMobile && purchase}
       </main>
@@ -96,7 +98,11 @@ export default function ProductDetail({
 }
 
 /** 언제 떠나고 배송비가 얼마인지. */
-function Dispatch({ shipping }: { shipping: StorefrontView["shipping"] }) {
+function Dispatch({
+  shipping,
+}: {
+  shipping: StorefrontView["shipping"] | undefined;
+}) {
   return (
     <div className="shop-dispatch">
       <p>{shopInfo.dispatch}</p>

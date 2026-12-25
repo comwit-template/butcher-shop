@@ -1,59 +1,151 @@
 "use server";
 import { createAction } from "@/lib/utils";
 import {
-  storefrontRepository,
+  articleRepository,
   catalogRepository,
-  CommerceError,
+  couponRepository,
+  eventRepository,
+  faqRepository,
+  noticeRepository,
+  reviewRepository,
+  storefrontRepository,
 } from "@/server/repository";
 import {
-  storefrontSchema,
-  emptyStorefront,
+  openAnnouncements,
+  storefrontDocument,
+  type SectionView,
+  type StorefrontSection,
   type StorefrontView,
 } from "@/lib/storefront";
-import { commerceAction, presentProduct } from "@/server/commerce";
+import {
+  commerceAction,
+  presentArticle,
+  presentBody,
+  presentEvent,
+  presentNotice,
+  presentProduct,
+  presentReview,
+  publicProducts,
+} from "@/server/commerce";
 import { config } from "@/server/config";
-async function _find(): Promise<StorefrontView> {
-  return commerceAction(async () => {
-    const raw = await storefrontRepository.find();
-    const content = raw
-      ? storefrontSchema.parse(JSON.parse(raw))
-      : emptyStorefront();
-    const collections = await Promise.all(
-      content.collections.map(async (section) => ({
-        title: section.title,
-        layout: section.layout,
-        image: section.image,
-        mobileImage: section.mobileImage,
-        text: section.text,
-        href: section.href,
-        products: (
-          await Promise.all(
-            [...new Set(section.productIds)].map(async (id) => {
-              try {
-                return presentProduct(
-                  await catalogRepository.findById(id, true),
-                );
-              } catch (error) {
-                if (
-                  error instanceof CommerceError &&
-                  error.code === "NOT_FOUND"
-                )
-                  return null;
-                throw error;
-              }
-            }),
-          )
-        ).filter((product) => product !== null),
-      })),
+
+const everything = { search: "", status: "" };
+const one = { page: 1, limit: 1 };
+const three = { page: 1, limit: 3 };
+
+async function sectionProducts(section: StorefrontSection) {
+  if (section.source === "manual")
+    return publicProducts(section.productIds.slice(0, section.limit));
+  if (section.source === "best")
+    return publicProducts(await catalogRepository.findBestIds(section.limit));
+  const { items } = await catalogRepository.findAll(
+    everything,
+    { page: 1, limit: section.limit },
+    true,
+  );
+  return items.map(presentProduct);
+}
+/** 내용이 없는 구역은 null. */
+async function presentSection(
+  section: StorefrontSection,
+  filled: { banners: boolean; categories: boolean },
+): Promise<SectionView | null> {
+  const { type, title } = section;
+  if (type === "banners") return filled.banners ? { type } : null;
+  if (type === "categories") return filled.categories ? { type } : null;
+  if (type === "products") {
+    const products = await sectionProducts(section);
+    const { source, layout, image, mobileImage, text, href } = section;
+    return products.length
+      ? {
+          type,
+          title,
+          source,
+          layout,
+          image,
+          mobileImage,
+          text,
+          href,
+          products,
+        }
+      : null;
+  }
+  if (type === "events") {
+    const { items } = await eventRepository.findVisible(
+      { page: 1, limit: 3 },
+      { openOnly: true },
+    );
+    if (!items.length) return null;
+    // 홈에는 맨 앞 기획전과 거기 묶인 상품 셋을 크게 보여 준다.
+    const blocks = await presentBody(items[0].body);
+    const products = blocks.flatMap((block) =>
+      block.type === "products" ? block.products : [],
     );
     return {
+      type,
+      title,
+      events: items.map(presentEvent),
+      products: products.slice(0, 3),
+    };
+  }
+  if (type === "articles") {
+    const { items } = await articleRepository.findVisible({
+      page: 1,
+      limit: 4,
+    });
+    return items.length
+      ? { type, title, articles: items.map(presentArticle) }
+      : null;
+  }
+  const reviews = await reviewRepository.findFeatured(6);
+  return reviews.length
+    ? { type, title, reviews: reviews.map(presentReview) }
+    : null;
+}
+async function _find(): Promise<StorefrontView> {
+  return commerceAction(async () => {
+    const content = storefrontDocument(await storefrontRepository.find());
+    const banners = content.banners.filter((banner) => banner.enabled);
+    const categories = await catalogRepository.findCategories();
+    const filled = {
+      banners: banners.length > 0,
+      categories: categories.length > 0,
+    };
+    const [sections, events, articles, notices, faqs, coupons] =
+      await Promise.all([
+        Promise.all(
+          content.sections
+            .filter((section) => section.enabled)
+            .map((section) => presentSection(section, filled)),
+        ),
+        eventRepository.findVisible(one),
+        articleRepository.findVisible(one),
+        noticeRepository.findAll(everything, three, true),
+        faqRepository.findAll(everything, three, true),
+        couponRepository.findOffers(),
+      ]);
+    return {
       name: config.SHOP_NAME,
-      banners: content.banners.filter((banner) => banner.enabled),
-      collections: collections.filter((section) => section.products.length > 0),
-      categories: await catalogRepository.findCategories(),
+      banners,
+      sections: sections.filter((section) => section !== null),
+      categories,
+      announcements: openAnnouncements(content.announcements),
+      notices: notices.items.map(presentNotice),
+      faqs: faqs.items.map(({ id, question, answer }) => ({
+        id,
+        question,
+        answer,
+      })),
       shipping: {
         fee: Number(config.SHOP_SHIPPING_FEE),
         freeFrom: Number(config.SHOP_FREE_SHIPPING_THRESHOLD),
+      },
+      menus: {
+        events: events.total > 0,
+        articles: articles.total > 0,
+        notices: notices.total > 0,
+        faqs: faqs.total > 0,
+        coupons: coupons.length > 0,
       },
     };
   });

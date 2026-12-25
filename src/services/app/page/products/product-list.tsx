@@ -50,7 +50,9 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const products = applyFilters(list.data.items, params);
   const cuts = categoryId ? cutTabs(list.data.items) : [];
   const cut = params.get("cut");
-  const guides = catalog.home.data?.guides ?? [];
+  const guides = (catalog.home.data?.sections ?? []).flatMap((section) =>
+    section.type === "articles" ? section.articles : [],
+  );
   const every = ROWS_PER_TIP * (isMobile ? 2 : 3) - 1;
   return (
     <>
@@ -102,7 +104,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
               ...(guide
                 ? [
                     <li key={"tip" + index} className="shop-tip">
-                      <Link href={guide.href}>
+                      <Link href={"/magazine/" + guide.slug}>
                         <Scene image={guide.image} />
                         <span>굽는 법</span>
                         <strong>{guide.title}</strong>

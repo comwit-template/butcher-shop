@@ -11,7 +11,7 @@ export function useAddToCart() {
   const cart = useCart((s) => ({ busy: s.isSaving, actions: s.actions }));
   return {
     busy: cart.busy,
-    async add(skuId: string, quantity = 1) {
+    async add(skuId: string, quantity = 1, tell = true) {
       if (!shopperId) {
         router.push("/login");
         return false;
@@ -20,9 +20,10 @@ export function useAddToCart() {
         toast.error("담지 못했어요. 남은 수량을 확인해 주세요.");
         return false;
       }
-      toast.success("장바구니에 담았어요", {
-        action: { label: "보기", onClick: () => router.push("/cart") },
-      });
+      if (tell)
+        toast.success("장바구니에 담았어요", {
+          action: { label: "보기", onClick: () => router.push("/cart") },
+        });
       return true;
     },
   };

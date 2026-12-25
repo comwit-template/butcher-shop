@@ -32,7 +32,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and
   `useCart` read `src/lib/sample-shop`, and the cart, orders and bulk order inquiries stay in the
   visitor's browser. There is no login or payment.
-- Until then, change products, prices, banners and home sections in
+- Until then, change products, prices and home sections in
   `src/lib/sample-shop/items.ts`, photos in `public/sample/` and business details in
   `src/lib/shop-info.ts`.
 - After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
@@ -59,7 +59,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
-
 - That message, filled in or not, means the whole `open-shop` skill: check what was given,
   ask for the blanks once, fit the shop to the business, connect both resources, copy the
   shop with `pnpm seed:catalog`, prepare the admin, switch and publish.
@@ -67,10 +66,16 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second mock path or connect sample orders to payment.
 
-"원산지: 국내산" lines in a product description become the fact table on the detail
-page, and a weight in the option name ("300g") gives the 100g price. Grade, slaughter date
-and trace number are such lines too. In the sample they end with "(견본)" and use zeros: never
-invent real-looking ones, and never show a certification mark the owner has not proved.
+"원산지: 국내산 한우" lines in a product description become the fact table on the detail
+page; "부위 이야기:", "써는 이야기:" and "굽기 2cm: 센 불, 앞 2분, 뒤 1분 30초, 접시에서 5분"
+become its story and cooking guide. `src/lib/product-text.ts` reads them and also works out the
+100g price from the weight option ("300g"); the price board, lists and detail all use it.
+Slaughterhouse, slaughter date, trace number and expiry say "포장 라벨에 표시": never invent
+real-looking values, and never show a certification mark the owner has not proved. 1++ beef
+always names its marbling score next to the grade.
+Events (기획전), coupons, cooking stories (굽는 법, `/magazine`), notices, FAQ, home sections and
+the top notice are edited in the admin 콘텐츠 group; the sample ones live in
+`src/lib/sample-shop/content-items.ts` with dates counted from today. No sample reviews.
 Bulk order inquiries from `/inquiry` are saved in `inquiries` and answered in the admin.
 
 ---
@@ -94,19 +99,19 @@ Bulk order inquiries from `/inquiry` are saved in `inquiries` and answered in th
 
 ## Tech Stack & Rules
 
-| Item            | Rule                                                                                                                                                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Package Manager | pnpm (not npm)                                                                                                                                                                                                                                                                                         |
-| Framework       | Next.js 16.4.6 App Router in `src/app/` (routing only)                                                                                                                                                                                                                                                 |
-| Runtime         | Comwit Cloud brrrd (workerd) via `@brrrd/adapter` 0.2; `next build` emits `dist/brrrd`. Node runtime only: `runtime = 'edge'` or an Edge `middleware.ts` fails the build (use `src/proxy.ts`)                                                                                                          |
-| API             | `createAction` + `resolveActions` via `src/lib/server-action/`; browser calls use the dedicated POST route. Read `src/services/api.ai.md` for the source/build contract                                                                                                                                |
-| UI              | comwit-ui in `src/lib/components/ui`. Missing component → `pnpm ui add <name>`. Theme via `src/app/globals.css` tokens; Korean UI text in `src/lib/ui-text.ts`                                                                                                                                         |
-| File Naming     | kebab-case (`hero-section.tsx`)                                                                                                                                                                                                                                                                        |
-| Image           | `<img />`, not `<Image />` (`/_next/image` returns 501 in production)                                                                                                                                                                                                                                  |
-| Loading         | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading`                                                                                                                                                                            |
-| Request state   | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
-| Env             | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Never expose secrets to the client, args, output or logs                                                                         |
-| Framing         | A deployed page may be framed only by the site itself and the Comwit console (`scripts/frame-policy.mjs`); never allow `*`. Keep every sign-in, payment, account and admin path in `SELF_ONLY_FRAME_PATHS` in `next.config.ts`, which only the site itself may frame                                   |
+| Item | Rule |
+|------|------|
+| Package Manager | pnpm (not npm) |
+| Framework | Next.js 16.4.6 App Router in `src/app/` (routing only) |
+| Runtime | Comwit Cloud brrrd (workerd) via `@brrrd/adapter` 0.2; `next build` emits `dist/brrrd`. Node runtime only: `runtime = 'edge'` or an Edge `middleware.ts` fails the build (use `src/proxy.ts`) |
+| API | `createAction` + `resolveActions` via `src/lib/server-action/`; browser calls use the dedicated POST route. Read `src/services/api.ai.md` for the source/build contract |
+| UI | comwit-ui in `src/lib/components/ui`. Missing component → `pnpm ui add <name>`. Theme via `src/app/globals.css` tokens; Korean UI text in `src/lib/ui-text.ts` |
+| File Naming | kebab-case (`hero-section.tsx`) |
+| Image | `<img />`, not `<Image />` (`/_next/image` returns 501 in production) |
+| Loading | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading` |
+| Request state | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
+| Env | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Never expose secrets to the client, args, output or logs |
+| Framing | A deployed page may be framed only by the site itself and the Comwit console (`scripts/frame-policy.mjs`); never allow `*`. Keep every sign-in, payment, account and admin path in `SELF_ONLY_FRAME_PATHS` in `next.config.ts`, which only the site itself may frame |
 
 **Database**: Comwit Cloud libSQL with Drizzle. Server-only modules read
 `DATABASE_URL` and `COMWIT_CLOUD_TOKEN` from `process.env`; `drizzle.config.ts`
@@ -272,14 +277,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Shop UI routing
 
 Before shopping UI work, read `docs/shop-design.md`. Keep the home page driven by
-administrator-managed banners, categories and real product listings. Reuse the
+administrator-managed home sections and real product listings. Reuse the
 existing `isMobile` decisions and installed mobile shell/route groups; do not run
 first-time app setup again. Preserve checkout's layout and payment widget lifecycle
 when extending navigation. No migration in `migrations/` has been applied anywhere yet;
 `open-shop` applies them after the user asks to connect the database.
 
 <!-- comwit:payment-setup -->
-
 ## Payment continuation
 
 When asked to add or resume payment (for example, "결제 붙여줘"), inspect the

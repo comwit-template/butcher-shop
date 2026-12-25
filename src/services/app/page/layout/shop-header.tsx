@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useMobile } from "@comwit/ui";
 import { Wordmark } from "@/lib/components/brand-mark";
 import { Button } from "@/lib/components/ui/button";
 import { shopInfo } from "@/lib/shop-info";
+import type { StorefrontView } from "@/lib/storefront";
 import { sampleShop } from "@/lib/shop-mode";
+import { AnnouncementBar } from "@/services/app/_components/announcement-bar";
 import { SearchForm } from "@/services/app/_components/search-form";
 import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useShopperId } from "@/services/app/_components/use-shopper-id";
@@ -17,7 +19,11 @@ import { useUser } from "@/services/app/state/user";
 // Non-tab desktop routes have no mobile back bar. Keep their navigation in the group.
 export function DesktopShopNavigation() {
   const { isMobile, detected } = useMobile();
-  return detected && !isMobile ? <ShopHeader /> : null;
+  return detected && !isMobile ? <LateHeader /> : null;
+}
+/** 첫 HTML 에 없고 화면 폭을 안 다음에 나오므로 기다리지 않고 그린다. */
+function LateHeader() {
+  return <Header home={useCatalog((s) => s.home.load()).data} />;
 }
 
 /** 곁들임은 전체 상품과 상세의 "함께 담는 것"에서만 보인다. */
@@ -25,35 +31,45 @@ const HIDDEN_MENU = "side";
 
 /** 넓은 화면은 한 줄 메뉴, 휴대폰은 로고 줄과 글자 탭. 모양은 CSS 가 나눠 첫 HTML 부터 맞는다. */
 export function ShopHeader() {
-  const home = useCatalog((s) => s.home.load()).data;
+  return (
+    <Suspense fallback={<div className="shop-header shop-header-bones" />}>
+      <FirstHeader />
+    </Suspense>
+  );
+}
+function FirstHeader() {
+  return <Header home={useCatalog((s) => s.home.suspend()).data} />;
+}
+
+function Header({ home }: { home: StorefrontView | null }) {
   const pathname = usePathname();
   const [searching, setSearching] = useState(false);
   const categories =
     home?.categories?.filter((category) => category.slug !== HIDDEN_MENU) ?? [];
-  const [notice] = home?.announcements ?? [];
-  const menu = categories.map((category) => (
-    <Link key={category.id} href={"/products?category=" + category.id}>
-      {category.name}
-    </Link>
-  ));
+  const menus = home?.menus;
+  const menu = (
+    <>
+      {categories.map((category) => (
+        <Link key={category.id} href={"/products?category=" + category.id}>
+          {category.name}
+        </Link>
+      ))}
+      {menus?.events && <Link href="/events">기획전</Link>}
+      {menus?.articles && <Link href="/magazine">굽는 법</Link>}
+      {!menus?.events && !menus?.articles && (
+        <Link href="/products">전체 상품</Link>
+      )}
+    </>
+  );
   return (
     <header className="shop-header">
-      {notice && (
-        <p className="shop-notice">
-          {notice.href ? (
-            <Link href={notice.href}>{notice.text}</Link>
-          ) : (
-            notice.text
-          )}
-        </p>
-      )}
+      <AnnouncementBar items={home?.announcements ?? []} />
       <div className="shop-header-row">
         <Link href="/" className="shop-logo">
           <Wordmark name={home?.name ?? shopInfo.company} />
         </Link>
         <nav aria-label="쇼핑 메뉴" className="shop-menu">
           {menu}
-          <Link href="/products">전체 상품</Link>
         </nav>
         <div className="shop-tools">
           <Link href="/inquiry" data-wide>

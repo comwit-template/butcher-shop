@@ -9,7 +9,9 @@ import { formatMoney } from "@/lib/commerce";
 import { shopInfo } from "@/lib/shop-info";
 import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useCart } from "@/services/app/state/cart";
+import { useCoupons } from "@/services/app/state/coupons";
 import { CartSummary } from "../cart/summary";
+import { CouponPicker, useChosenCoupon } from "./coupon-picker";
 
 /** 견본 상점의 주문서. 결제와 배송 없이 주문 흐름만 보여 준다. */
 export function SampleCheckout() {
@@ -17,9 +19,14 @@ export function SampleCheckout() {
     cart: s.cart.load(SAMPLE_SHOPPER).data,
     actions: s.actions,
   }));
+  const coupons = useCoupons((s) => s.actions);
   const hydrated = useHydrated();
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const coupon = useChosenCoupon(cart?.items ?? [], couponId);
+  const discount = coupon?.discount ?? 0;
   const [order, setOrder] = useState<SampleOrder | null>(null);
-  if (order)
+  // 이 화면은 떠난 뒤에도 남아 있으므로, 새로 담으면 다시 주문서를 보여 준다.
+  if (order && !cart?.items.length)
     return (
       <main className="shop-section shop-empty">
         <Wordmark name={shopInfo.company} />
@@ -68,17 +75,24 @@ export function SampleCheckout() {
             </li>
           ))}
         </ul>
-        <CartSummary cart={cart}>
+        <CartSummary cart={cart} discount={discount}>
+          <CouponPicker
+            items={cart.items}
+            selected={coupon?.id ?? null}
+            onChange={(next) => setCouponId(next?.id ?? null)}
+          />
           <p className="text-soft-foreground">
             지금은 실제로 결제하거나 배송하지 않아요.
           </p>
           <Button
             onClick={() => {
-              setOrder(sampleOrders.create(cart));
+              setOrder(sampleOrders.create(cart, coupon));
+              setCouponId(null);
               void actions.refresh();
+              void coupons.refresh();
             }}
           >
-            {cart.totalLabel} 주문하기
+            {formatMoney(cart.total - discount)} 주문하기
           </Button>
         </CartSummary>
       </div>

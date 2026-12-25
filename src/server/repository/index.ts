@@ -11,3 +11,9 @@ export * as notificationRepository from "./notifications";
 export * as storefrontRepository from "./storefront";
 
 export * as inquiryRepository from "./inquiries";
+export * as eventRepository from "./events";
+export * as couponRepository from "./coupons";
+export * as articleRepository from "./articles";
+export * as reviewRepository from "./reviews";
+export * as noticeRepository from "./notices";
+export * as faqRepository from "./faqs";

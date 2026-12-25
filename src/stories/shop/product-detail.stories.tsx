@@ -10,7 +10,7 @@ import ProductDetail, {
 } from "@/services/app/page/product-detail";
 import Products from "@/services/app/page/products";
 import { catalog } from "../mocks/app-api/catalog";
-import { product } from "../fixtures";
+import { filledShop, product, reviewExamples } from "../fixtures";
 
 /** 정식 라우트 `products/[id]` 와 같은 경계: 상세 뼈대 fallback 안에서 뷰 하나가 `.suspend(id)` 한다. */
 function Route({ productId }: { productId: string | undefined }) {
@@ -89,6 +89,35 @@ export const Default: Story = {
   },
 };
 
+export const FullPage: Story = {
+  name: "상세페이지를 모두 채운 상품",
+  args: { productId: "striploin" },
+  parameters: { apiMock: { data: filledShop } },
+};
+
+/** 사진과 두께, 굽기를 적은 리뷰. 두께를 누르면 그 리뷰만 남는다. */
+export const WithReviews: Story = {
+  name: "리뷰 걸러 보기",
+  args: { productId: "striploin" },
+  parameters: {
+    apiMock: {
+      data: {
+        ...filledShop,
+        content: { ...filledShop.content, reviews: reviewExamples },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText(reviewExamples[1].content);
+    await userEvent.click(canvas.getByRole("button", { name: "두께 2cm" }));
+    await waitFor(() =>
+      expect(canvas.queryByText(reviewExamples[1].content)).toBeNull(),
+    );
+    await expect(canvas.getByText(reviewExamples[0].content)).toBeVisible();
+  },
+};
+
 export const LongProduct: Story = {
   name: "긴 상품 설명 · 하단 구매 바",
   parameters: {
@@ -119,7 +148,10 @@ export const Seeded: Story = {
     await userEvent.click(
       await canvas.findByRole("link", { name: new RegExp(product.name) }),
     );
-    const heading = await canvas.findByRole("heading", { name: product.name });
+    const heading = await canvas.findByRole("heading", {
+      name: product.name,
+      level: 1,
+    });
     await expect(heading).toBeVisible();
     // 상세 API 가 응답하지 않으니 seed 가 그린 부분 상태(`isPartial` → aria-busy)가 유지되어야 한다.
     await expect(heading.closest("main")).toHaveAttribute("aria-busy", "true");

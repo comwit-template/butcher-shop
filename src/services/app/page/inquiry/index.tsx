@@ -9,6 +9,8 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Textarea } from "@/lib/components/ui/textarea";
+import { photo } from "@/lib/sample-shop/photos";
+import { Scene } from "@/services/app/_components/scene";
 import { useInquiry } from "@/services/app/state/inquiry";
 import { SampleInquiries } from "./sample-inquiries";
 
@@ -48,6 +50,9 @@ export default function Inquiry() {
         식당, 급식, 행사처럼 많이 필요할 때 부위와 양을 적어 주세요. 썰어 드리는
         두께와 포장도 함께 맞춰 드려요.
       </p>
+      <div className="shop-inquiry-photo">
+        <Scene image={photo("shop-front")} />
+      </div>
       <div className="shop-inquiry">
         <form
           onSubmit={async (event) => {
