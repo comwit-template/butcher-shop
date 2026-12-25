@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMobile } from "@comwit/ui";
 import { useCatalog } from "@/services/app/state/catalog";
 import { applyFilters, cutTabs } from "@/lib/product-filter";
+import type { StorefrontView } from "@/lib/storefront";
 import { storefrontText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
@@ -17,7 +18,13 @@ const ROWS_PER_TIP = 5;
 
 // 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
 // 부위·용도·두께·중량·값은 상품 설명과 옵션에서 읽으므로 받은 목록 안에서 거른다.
-export function ProductList({ params }: { params: URLSearchParams }) {
+export function ProductList({
+  params,
+  home,
+}: {
+  params: URLSearchParams;
+  home: StorefrontView | null;
+}) {
   const { isMobile } = useMobile();
   const categoryId = params.get("category") || undefined;
   const search = (params.get("search") ?? "").trim().slice(0, 120);
@@ -28,7 +35,6 @@ export function ProductList({ params }: { params: URLSearchParams }) {
       filter: { ...state.filter, categoryId, search },
       pageable: { page, limit: 100 },
     }),
-    home: state.home.suspend(),
     actions: state.actions,
   }));
   const list = catalog.list;
@@ -50,7 +56,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const products = applyFilters(list.data.items, params);
   const cuts = categoryId ? cutTabs(list.data.items) : [];
   const cut = params.get("cut");
-  const guides = (catalog.home.data?.sections ?? []).flatMap((section) =>
+  const guides = (home?.sections ?? []).flatMap((section) =>
     section.type === "articles" ? section.articles : [],
   );
   const every = ROWS_PER_TIP * (isMobile ? 2 : 3) - 1;

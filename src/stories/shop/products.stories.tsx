@@ -6,6 +6,7 @@ import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import Products from "@/services/app/page/products";
 import { product } from "../fixtures";
 import { catalog } from "../mocks/app-api/catalog";
+import { storefront } from "../mocks/app-api/storefront";
 
 const first = {
   id: "0195aa00-aaaa-7000-8000-000000000001",
@@ -91,6 +92,17 @@ export const Categories: Story = {
       canvas.getByRole("heading", { name: "'코튼' 검색 결과" }),
     ).toBeVisible();
     await expect(canvas.queryByText(product.name)).toBeNull();
+  },
+};
+export const WithoutHome: Story = {
+  name: "홈 정보를 받지 못해도 목록은 보임",
+  beforeEach: () => {
+    storefront.find.mockRejectedValue(new Error("홈 정보를 받지 못한 예시"));
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(product.name),
+    ).toBeVisible();
   },
 };
 export const PendingCategory: Story = {

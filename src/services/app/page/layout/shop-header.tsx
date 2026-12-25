@@ -9,6 +9,7 @@ import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import { sampleShop } from "@/lib/shop-mode";
 import { AnnouncementBar } from "@/services/app/_components/announcement-bar";
+import { HomeInfo } from "@/services/app/_components/home-info";
 import { SearchForm } from "@/services/app/_components/search-form";
 import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useShopperId } from "@/services/app/_components/use-shopper-id";
@@ -33,12 +34,9 @@ const HIDDEN_MENU = "side";
 export function ShopHeader() {
   return (
     <Suspense fallback={<div className="shop-header shop-header-bones" />}>
-      <FirstHeader />
+      <HomeInfo>{(home) => <Header home={home} />}</HomeInfo>
     </Suspense>
   );
-}
-function FirstHeader() {
-  return <Header home={useCatalog((s) => s.home.suspend()).data} />;
 }
 
 function Header({ home }: { home: StorefrontView | null }) {

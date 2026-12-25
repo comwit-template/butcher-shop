@@ -4,15 +4,26 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { cutsOf } from "@/lib/product-filter";
+import type { StorefrontView } from "@/lib/storefront";
 import { storefrontText as text } from "@/lib/ui-text";
+import { HomeInfo } from "@/services/app/_components/home-info";
 import { PriceBoard } from "@/services/app/_components/price-board";
 import { useCatalog } from "@/services/app/state/catalog";
 import { ProductList } from "./product-list";
 import { ProductListSkeleton } from "./skeleton";
 
 export function Catalog({ params }: { params: URLSearchParams }) {
+  return <HomeInfo>{(home) => <Frame params={params} home={home} />}</HomeInfo>;
+}
+
+function Frame({
+  params,
+  home,
+}: {
+  params: URLSearchParams;
+  home: StorefrontView | null;
+}) {
   const categories = useCatalog((s) => s.categories.suspend());
-  const home = useCatalog((s) => s.home.suspend()).data;
   const [board] = (home?.sections ?? []).flatMap((section) =>
     section.type === "products" && section.layout === "board" ? section : [],
   );
@@ -91,7 +102,7 @@ export function Catalog({ params }: { params: URLSearchParams }) {
               key={`${categoryId}|${search}|${params.get("page")}`}
               fallback={<ProductListSkeleton />}
             >
-              <ProductList params={params} />
+              <ProductList params={params} home={home} />
             </Suspense>
           </div>
         )}

@@ -10,6 +10,7 @@ import ProductDetail, {
 } from "@/services/app/page/product-detail";
 import Products from "@/services/app/page/products";
 import { catalog } from "../mocks/app-api/catalog";
+import { storefront } from "../mocks/app-api/storefront";
 import { filledShop, product, reviewExamples } from "../fixtures";
 
 /** 정식 라우트 `products/[id]` 와 같은 경계: 상세 뼈대 fallback 안에서 뷰 하나가 `.suspend(id)` 한다. */
@@ -80,6 +81,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   name: "직접 진입",
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("heading", {
+        name: product.name,
+      }),
+    ).toBeVisible();
+  },
+};
+
+export const WithoutHome: Story = {
+  name: "홈 정보를 받지 못해도 상세는 보임",
+  beforeEach: () => {
+    storefront.find.mockRejectedValue(new Error("홈 정보를 받지 못한 예시"));
+  },
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByRole("heading", {

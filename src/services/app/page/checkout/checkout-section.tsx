@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { useCheckout, type WidgetSession } from "@/services/app/state/checkout";
+import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { CouponPicker, useChosenCoupon } from "./coupon-picker";
 import { AddressSearch } from "@/lib/components/address-search";
 import { Button } from "@/lib/components/ui/button";
@@ -39,19 +40,17 @@ export function CheckoutSection() {
   const request = useRef({ payload: "", key: "" });
   const [place, setPlace] = useState({ postalCode: "", address: "" });
   const detailInput = useRef<HTMLInputElement>(null);
+  const hydrated = useHydrated();
   if (!member)
     return (
       <div className="mx-auto max-w-lg py-16">
         <Link href="/login">로그인 후 주문하기</Link>
       </div>
     );
+  // 머리글이 장바구니를 먼저 받아 두면 서버가 그린 "불러오는 중"과 달라진다. 첫 화면을 맞춘 다음에 내용을 그린다.
+  if (!hydrated) return <LoadingCart />;
   if (cart.isError) return <p role="alert">{cart.error}</p>;
-  if (busy && !items.length)
-    return (
-      <p className="py-16 text-center text-muted-foreground">
-        장바구니를 불러오는 중입니다.
-      </p>
-    );
+  if (busy && !items.length) return <LoadingCart />;
   if (!items.length)
     return (
       <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
@@ -221,5 +220,13 @@ export function CheckoutSection() {
         </>
       )}
     </section>
+  );
+}
+
+function LoadingCart() {
+  return (
+    <p className="py-16 text-center text-muted-foreground">
+      장바구니를 불러오는 중입니다.
+    </p>
   );
 }

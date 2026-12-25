@@ -7,6 +7,7 @@ import { shopInfo } from "@/lib/shop-info";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { HomeInfo } from "@/services/app/_components/home-info";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { Purchase } from "./purchase";
 import { Reviews } from "./reviews";
@@ -30,14 +31,27 @@ export default function ProductDetail({
 }: {
   productId: string | undefined;
 }) {
+  // 배송비와 곁들임 갈래. 머리글이 이미 부르는 값이라 새로 기다리는 일은 드물다.
+  return (
+    <HomeInfo>
+      {(home) => <Detail productId={productId} home={home} />}
+    </HomeInfo>
+  );
+}
+
+function Detail({
+  productId,
+  home,
+}: {
+  productId: string | undefined;
+  home: StorefrontView | null;
+}) {
   const { isMobile } = useMobile();
   const catalog = useCatalog((state) => ({
     // 뒤로 가는 동안 라우터에서 ID가 사라져도 이 화면의 마지막 조회를 유지한다.
     detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
-  // 배송비와 곁들임 갈래. 머리글이 이미 부르는 값이라 새로 기다리는 일은 드물다.
-  const home = useCatalog((state) => state.home.suspend()).data;
   const product = catalog.detail.data;
   if (productId == null && !product && !catalog.detail.isSuccess) return null;
 

@@ -5,7 +5,8 @@ import { ChevronRight } from "lucide-react";
 import { sampleShop } from "@/lib/shop-mode";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { SampleAccount } from "./sample-account";
-import { useCatalog } from "@/services/app/state/catalog";
+import type { StorefrontView } from "@/lib/storefront";
+import { HomeInfo } from "@/services/app/_components/home-info";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
@@ -46,7 +47,7 @@ export default function Account() {
           </div>
         )}
         <Suspense fallback={null}>
-          <ContentLinks />
+          <HomeInfo>{(home) => <ContentLinks menus={home?.menus} />}</HomeInfo>
         </Suspense>
       </main>
       <ShopFooter />
@@ -63,8 +64,7 @@ const links = [
   ["faqs", "자주 묻는 것", "/faq"],
 ] as const;
 
-function ContentLinks() {
-  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+function ContentLinks({ menus }: { menus?: StorefrontView["menus"] }) {
   return (
     <nav aria-label="가게 소식" className="shop-lines-list mt-16">
       {links.map(

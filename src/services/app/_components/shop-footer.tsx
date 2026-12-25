@@ -2,7 +2,8 @@
 import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { Wordmark } from "@/lib/components/brand-mark";
-import { useCatalog } from "@/services/app/state/catalog";
+import type { StorefrontView } from "@/lib/storefront";
+import { HomeInfo } from "@/services/app/_components/home-info";
 import { shopInfo } from "@/lib/shop-info";
 
 const contacts = [shopInfo.hours, shopInfo.phone, shopInfo.email].filter(
@@ -38,7 +39,9 @@ export function ShopFooter() {
           <Link href="/products?view=price">오늘의 100g 가격</Link>
           <Link href="/inquiry">식당·단체 대량 주문</Link>
           <Suspense fallback={null}>
-            <ContentLinks />
+            <HomeInfo>
+              {(home) => <ContentLinks menus={home?.menus} />}
+            </HomeInfo>
           </Suspense>
         </nav>
         <dl>
@@ -54,8 +57,7 @@ export function ShopFooter() {
   );
 }
 
-function ContentLinks() {
-  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+function ContentLinks({ menus }: { menus?: StorefrontView["menus"] }) {
   return links.map(
     ([key, name, href]) =>
       menus?.[key] && (
