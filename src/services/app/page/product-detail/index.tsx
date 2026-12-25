@@ -1,13 +1,17 @@
 "use client";
 
-import { Fragment } from "react";
-import { pricePer100g, splitDescription } from "@/lib/product-text";
+import { formatMoney } from "@/lib/commerce";
+import { pricePer100g, readProduct } from "@/lib/product-text";
+import type { StorefrontView } from "@/lib/storefront";
+import { shopInfo } from "@/lib/shop-info";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { Purchase } from "./purchase";
-import { RelatedProducts } from "./related";
+import { Gallery } from "./gallery";
+import { ProductNotes, ProductStory } from "./story";
+import { Together } from "./together";
 import { ProductNotFound } from "./not-found";
 
 export { ProductDetailSkeleton } from "./skeleton";
@@ -31,6 +35,8 @@ export default function ProductDetail({
     detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
+  // 배송비와 곁들임 갈래. 머리글이 이미 부르는 값이라 새로 기다리는 일은 드물다.
+  const home = useCatalog((state) => state.home.suspend()).data;
   const product = catalog.detail.data;
   if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
@@ -40,8 +46,9 @@ export default function ProductDetail({
 
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
-  const { text, facts } = splitDescription(product.description);
+  const info = readProduct(product);
   const per100g = pricePer100g(product.skus[0]);
+  const origin = info.fact("원산지");
   const purchase = (
     <Purchase key={product.id} product={product} mobile={isMobile} />
   );
@@ -52,46 +59,53 @@ export default function ProductDetail({
         className="shop-detail"
         data-mobile={isMobile || undefined}
       >
-        <div className="shop-gallery">
-          {product.images.map((image, index) => (
-            <img
-              key={image.url}
-              src={image.url}
-              width={image.width}
-              height={image.height}
-              alt={`${product.name} ${index + 1}`}
-              loading={index === 0 ? "eager" : "lazy"}
-            />
-          ))}
+        <div className="shop-detail-top">
+          <Gallery key={product.id} product={product} />
+          <section className="shop-product-info">
+            {origin && (
+              <p className="shop-origin">
+                {[origin, info.fact("등급")].filter(Boolean).join(" · ")}
+              </p>
+            )}
+            <h1>{product.name}</h1>
+            <p className="shop-price">
+              {product.skus[0]?.priceLabel ?? product.priceLabel}
+              {per100g && <small>100g {per100g}</small>}
+            </p>
+            {info.text && <p className="shop-description">{info.text}</p>}
+            {!isMobile && purchase}
+            <Dispatch shipping={home?.shipping} />
+          </section>
         </div>
-        <section className="shop-product-info">
-          <h1>{product.name}</h1>
-          <p className="shop-price">
-            {product.skus[0]?.priceLabel ?? product.priceLabel}
-            {per100g && <small>100g {per100g}</small>}
-          </p>
-          {text && <p className="shop-description">{text}</p>}
-          {facts.length > 0 && (
-            <dl className="shop-facts">
-              {facts.map((fact) => (
-                <Fragment key={fact.name}>
-                  <dt>{fact.name}</dt>
-                  <dd>{fact.value}</dd>
-                </Fragment>
-              ))}
-            </dl>
-          )}
-          {!isMobile && purchase}
-        </section>
+        <ProductStory product={product} info={info} />
         {product.categoryId && (
-          <RelatedProducts
+          <Together
             productId={product.id}
-            categoryId={product.categoryId}
+            categoryId={
+              home?.categories?.find((category) => category.slug === "side")
+                ?.id ?? product.categoryId
+            }
           />
         )}
+        <ProductNotes product={product} info={info} shipping={home?.shipping} />
         {isMobile && purchase}
       </main>
       {!isMobile && <ShopFooter />}
     </>
+  );
+}
+
+/** 언제 떠나고 배송비가 얼마인지. */
+function Dispatch({ shipping }: { shipping: StorefrontView["shipping"] }) {
+  return (
+    <div className="shop-dispatch">
+      <p>{shopInfo.dispatch}</p>
+      {shipping && (
+        <p>
+          배송비 {formatMoney(shipping.fee)}, {formatMoney(shipping.freeFrom)}
+          부터 무료
+        </p>
+      )}
+    </div>
   );
 }

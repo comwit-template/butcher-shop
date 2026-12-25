@@ -17,8 +17,11 @@ export function samplePhotos(): Record<string, string> {
   const { products, home } = sampleData;
   const urls = [
     ...products.flatMap((product) => product.images),
-    ...home.banners.map((banner) => banner.image),
-    ...home.collections.flatMap((section) => section.image ?? []),
+    ...home.collections.flatMap((section) =>
+      [section.image, section.mobileImage].filter(
+        (image) => image !== undefined,
+      ),
+    ),
   ].map((image) => image.url);
   return Object.fromEntries(urls.map((url) => [url, "public" + url]));
 }
@@ -89,19 +92,20 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
   const homeKept = Boolean(await storefrontRepository.find());
   if (!homeKept)
     await storefrontRepository.save({
-      banners: home.banners.map((banner) => ({
-        ...banner,
-        image: photos[banner.image.url],
-        href: banner.href.replace(
-          /(?<=category=)[a-z]+$/,
-          (slug) => categoryIds.get(slug) ?? slug,
-        ),
-      })),
+      banners: [],
       collections: home.collections.map(
-        ({ title, layout, image, products }) => ({
-          title,
-          layout,
+        ({ products, image, mobileImage, href, ...section }) => ({
+          ...section,
           ...(image ? { image: photos[image.url] } : {}),
+          ...(mobileImage ? { mobileImage: photos[mobileImage.url] } : {}),
+          ...(href
+            ? {
+                href: href.replace(
+                  /(?<=category=)[a-z]+$/,
+                  (slug) => categoryIds.get(slug) ?? slug,
+                ),
+              }
+            : {}),
           productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
         }),
       ),

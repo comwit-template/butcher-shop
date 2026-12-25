@@ -24,9 +24,12 @@ import {
 } from "@/services/admin/_components";
 
 const layoutLabel: Record<CollectionLayout, string> = {
-  grid: "상품만",
-  photo: "큰 사진과 함께",
   board: "100g 가격표",
+  today: "큰 상품 하나와 네 상품",
+  photo: "큰 사진과 상품 셋",
+  row: "다섯 칸 한 줄",
+  thickness: "두께별 굽는 시간",
+  grid: "상품만",
 };
 
 export function StorefrontEditor() {
@@ -99,145 +102,23 @@ function Editor({ initial }: { initial: StorefrontInput }) {
       ),
     }));
   }
-  function updateBanner(
-    index: number,
-    value: Partial<StorefrontInput["banners"][number]>,
-  ) {
-    setDraft((old) => ({
-      ...old,
-      banners: old.banners.map((banner, i) =>
-        i === index ? { ...banner, ...value } : banner,
-      ),
-    }));
-  }
-  function move(
-    kind: "banners" | "collections",
-    index: number,
-    offset: number,
-  ) {
+  function move(index: number, offset: number) {
     setDraft((old) => {
-      const items = [...old[kind]];
+      const items = [...old.collections];
       const target = index + offset;
       if (target < 0 || target >= items.length) return old;
       [items[index], items[target]] = [items[target], items[index]];
-      return { ...old, [kind]: items } as StorefrontInput;
+      return { ...old, collections: items };
     });
   }
   return (
     <AdminPage width="4xl">
-      <AdminSection title="홈 배너 · 진열">
+      <AdminSection title="홈 구역">
         <p className="text-body text-soft-foreground">
-          위에서부터 노출합니다. 켜진 배너가 홈 첫 지면에 표시되고, 배너가
-          없으면 상품이 바로 이어집니다.
+          위에서부터 순서대로 나옵니다. 100g 가격표 바로 다음에 &ldquo;큰 상품
+          하나와 네 상품&rdquo;을 두면 첫 화면에 나란히 놓입니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
-          <PhotoPicker
-            label="배너 이미지 추가"
-            helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
-            busy={media.busy}
-            disabled={draft.banners.length >= 12}
-            onFile={(file) =>
-              void upload(file, (old, image) => ({
-                ...old,
-                banners: [
-                  ...old.banners,
-                  { image, alt: "", href: "/products", enabled: false },
-                ],
-              }))
-            }
-          />
-          {draft.banners.map((banner, index) => (
-            <section
-              key={banner.image.url + index}
-              className="space-y-3 rounded-card border border-border p-4"
-            >
-              <img
-                src={banner.image.url}
-                width={banner.image.width}
-                height={banner.image.height}
-                alt={banner.alt}
-                className="max-h-48 w-full object-contain"
-              />
-              <TextField label={`배너 ${index + 1} 설명`} required>
-                <Input
-                  value={banner.alt}
-                  onChange={(event) =>
-                    updateBanner(index, { alt: event.target.value })
-                  }
-                />
-              </TextField>
-              <TextField
-                label="사진 위 문구"
-                helperText="비우면 사진만 나옵니다. 줄을 바꾸면 그대로 나뉩니다."
-              >
-                <Textarea
-                  rows={2}
-                  maxLength={60}
-                  value={banner.title ?? ""}
-                  onChange={(event) =>
-                    updateBanner(index, {
-                      title: event.target.value || undefined,
-                    })
-                  }
-                />
-              </TextField>
-              <TextField
-                label="사진 배경색"
-                helperText="문구 색과 휴대폰 화면의 바탕을 여기에 맞춥니다."
-              >
-                <Input
-                  type="color"
-                  className="w-20"
-                  value={banner.color ?? "#ffffff"}
-                  onChange={(event) =>
-                    updateBanner(index, { color: event.target.value })
-                  }
-                />
-              </TextField>
-              <TextField label="연결 주소" required>
-                <Input
-                  value={banner.href}
-                  onChange={(event) =>
-                    updateBanner(index, { href: event.target.value })
-                  }
-                />
-              </TextField>
-              <label className="flex items-center gap-2">
-                <Checkbox
-                  checked={banner.enabled}
-                  onCheckedChange={(enabled) =>
-                    updateBanner(index, { enabled: enabled === true })
-                  }
-                />
-                홈에 노출
-              </label>
-              <div className="flex gap-2">
-                <Button
-                  disabled={index === 0}
-                  onClick={() => move("banners", index, -1)}
-                >
-                  위로
-                </Button>
-                <Button
-                  disabled={index === draft.banners.length - 1}
-                  onClick={() => move("banners", index, 1)}
-                >
-                  아래로
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setDraft({
-                      ...draft,
-                      banners: draft.banners.filter((_, i) => i !== index),
-                    })
-                  }
-                >
-                  삭제
-                </Button>
-              </div>
-            </section>
-          ))}
           <Button
             variant="outline"
             disabled={draft.collections.length >= 8}
@@ -252,7 +133,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               });
             }}
           >
-            상품 진열 추가
+            구역 추가
           </Button>
           {draft.collections.map((collection, index) => (
             <section
@@ -294,28 +175,69 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   </Button>
                 ))}
               </div>
+              {(collection.layout === "photo" ||
+                collection.layout === "today") &&
+                (["image", "mobileImage"] as const).map((slot) => (
+                  <div key={slot} className="space-y-2">
+                    <PhotoPicker
+                      label={slot === "image" ? "큰 사진" : "휴대폰 사진"}
+                      helperText={
+                        slot === "image"
+                          ? undefined
+                          : "비우면 큰 사진을 잘라서 보여 줍니다."
+                      }
+                      busy={media.busy}
+                      onFile={(file) =>
+                        void upload(file, (old, image) => ({
+                          ...old,
+                          collections: old.collections.map((item, i) =>
+                            i === index ? { ...item, [slot]: image } : item,
+                          ),
+                        }))
+                      }
+                    />
+                    {collection[slot] && (
+                      <img
+                        src={collection[slot].url}
+                        width={collection[slot].width}
+                        height={collection[slot].height}
+                        alt=""
+                        className="max-h-48 w-full object-contain"
+                      />
+                    )}
+                  </div>
+                ))}
               {collection.layout === "photo" && (
-                <PhotoPicker
-                  label="큰 사진"
-                  busy={media.busy}
-                  onFile={(file) =>
-                    void upload(file, (old, image) => ({
-                      ...old,
-                      collections: old.collections.map((item, i) =>
-                        i === index ? { ...item, image } : item,
-                      ),
-                    }))
-                  }
-                />
-              )}
-              {collection.layout === "photo" && collection.image && (
-                <img
-                  src={collection.image.url}
-                  width={collection.image.width}
-                  height={collection.image.height}
-                  alt=""
-                  className="max-h-48 w-full object-contain"
-                />
+                <>
+                  <TextField
+                    label="사진 아래 글"
+                    helperText="첫 줄은 굵게 나옵니다."
+                  >
+                    <Textarea
+                      rows={2}
+                      maxLength={160}
+                      value={collection.text ?? ""}
+                      onChange={(event) =>
+                        updateCollection(index, {
+                          text: event.target.value || undefined,
+                        })
+                      }
+                    />
+                  </TextField>
+                  <TextField
+                    label="사진을 누르면 가는 곳"
+                    helperText="쇼핑몰 안의 주소를 적습니다. 예: /products"
+                  >
+                    <Input
+                      value={collection.href ?? ""}
+                      onChange={(event) =>
+                        updateCollection(index, {
+                          href: event.target.value || undefined,
+                        })
+                      }
+                    />
+                  </TextField>
+                </>
               )}
               <p>{collection.productIds.length}개 선택 · 선택한 순서로 노출</p>
               <div className="flex flex-wrap gap-2">
@@ -328,7 +250,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 <Button
                   disabled={index === 0}
                   onClick={() => {
-                    move("collections", index, -1);
+                    move(index, -1);
                     setSection(index - 1);
                   }}
                 >
@@ -337,7 +259,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 <Button
                   disabled={index === draft.collections.length - 1}
                   onClick={() => {
-                    move("collections", index, 1);
+                    move(index, 1);
                     setSection(index + 1);
                   }}
                 >

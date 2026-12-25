@@ -13,7 +13,7 @@ type Props = {
 export default function Products({ searchParams }: Props) {
   return (
     <AppScreen>
-      <main className="shop-section shop-section-page">
+      <main className="shop-list">
         <Suspense fallback={<ProductListSkeleton />}>
           <RouteCatalog searchParams={searchParams} />
         </Suspense>

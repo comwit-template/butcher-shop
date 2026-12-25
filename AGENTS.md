@@ -50,12 +50,16 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   > 주소와 영업시간:
   > 대표 상품과 가격:
   > 부위별 등급과 원산지:
+  > 고를 수 있는 두께:
+  > 주문 마감 시각과 쉬는 날:
+  > 선물 포장 종류:
   > 배송비와 무료배송 기준:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
+
 - That message, filled in or not, means the whole `open-shop` skill: check what was given,
   ask for the blanks once, fit the shop to the business, connect both resources, copy the
   shop with `pnpm seed:catalog`, prepare the admin, switch and publish.
@@ -90,19 +94,19 @@ Bulk order inquiries from `/inquiry` are saved in `inquiries` and answered in th
 
 ## Tech Stack & Rules
 
-| Item | Rule |
-|------|------|
-| Package Manager | pnpm (not npm) |
-| Framework | Next.js 16.4.6 App Router in `src/app/` (routing only) |
-| Runtime | Comwit Cloud brrrd (workerd) via `@brrrd/adapter` 0.2; `next build` emits `dist/brrrd`. Node runtime only: `runtime = 'edge'` or an Edge `middleware.ts` fails the build (use `src/proxy.ts`) |
-| API | `createAction` + `resolveActions` via `src/lib/server-action/`; browser calls use the dedicated POST route. Read `src/services/api.ai.md` for the source/build contract |
-| UI | comwit-ui in `src/lib/components/ui`. Missing component → `pnpm ui add <name>`. Theme via `src/app/globals.css` tokens; Korean UI text in `src/lib/ui-text.ts` |
-| File Naming | kebab-case (`hero-section.tsx`) |
-| Image | `<img />`, not `<Image />` (`/_next/image` returns 501 in production) |
-| Loading | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading` |
-| Request state | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
-| Env | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Never expose secrets to the client, args, output or logs |
-| Framing | A deployed page may be framed only by the site itself and the Comwit console (`scripts/frame-policy.mjs`); never allow `*`. Keep every sign-in, payment, account and admin path in `SELF_ONLY_FRAME_PATHS` in `next.config.ts`, which only the site itself may frame |
+| Item            | Rule                                                                                                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Package Manager | pnpm (not npm)                                                                                                                                                                                                                                                                                         |
+| Framework       | Next.js 16.4.6 App Router in `src/app/` (routing only)                                                                                                                                                                                                                                                 |
+| Runtime         | Comwit Cloud brrrd (workerd) via `@brrrd/adapter` 0.2; `next build` emits `dist/brrrd`. Node runtime only: `runtime = 'edge'` or an Edge `middleware.ts` fails the build (use `src/proxy.ts`)                                                                                                          |
+| API             | `createAction` + `resolveActions` via `src/lib/server-action/`; browser calls use the dedicated POST route. Read `src/services/api.ai.md` for the source/build contract                                                                                                                                |
+| UI              | comwit-ui in `src/lib/components/ui`. Missing component → `pnpm ui add <name>`. Theme via `src/app/globals.css` tokens; Korean UI text in `src/lib/ui-text.ts`                                                                                                                                         |
+| File Naming     | kebab-case (`hero-section.tsx`)                                                                                                                                                                                                                                                                        |
+| Image           | `<img />`, not `<Image />` (`/_next/image` returns 501 in production)                                                                                                                                                                                                                                  |
+| Loading         | Auth user is hydrated once at the service root (`src/services/page.ai.md`); other data loads lazily via query + `isLoading`                                                                                                                                                                            |
+| Request state   | Server code keeps nothing request-bound in module-level variables: no database client, Better Auth instance, Promise or lock. Create them per request or per operation (`getDb()`, React `cache()`); a request waiting on another request's promise hangs. Oxlint `no-cross-request-state` enforces it |
+| Env             | Server config goes through `src/server/config.ts`. Define every `config` entry as a getter and read environment values inside it, never snapshot them at module load. Never expose secrets to the client, args, output or logs                                                                         |
+| Framing         | A deployed page may be framed only by the site itself and the Comwit console (`scripts/frame-policy.mjs`); never allow `*`. Keep every sign-in, payment, account and admin path in `SELF_ONLY_FRAME_PATHS` in `next.config.ts`, which only the site itself may frame                                   |
 
 **Database**: Comwit Cloud libSQL with Drizzle. Server-only modules read
 `DATABASE_URL` and `COMWIT_CLOUD_TOKEN` from `process.env`; `drizzle.config.ts`
@@ -275,6 +279,7 @@ when extending navigation. No migration in `migrations/` has been applied anywhe
 `open-shop` applies them after the user asks to connect the database.
 
 <!-- comwit:payment-setup -->
+
 ## Payment continuation
 
 When asked to add or resume payment (for example, "결제 붙여줘"), inspect the

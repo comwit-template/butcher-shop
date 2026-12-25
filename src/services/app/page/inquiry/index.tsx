@@ -33,7 +33,7 @@ export default function Inquiry() {
         </p>
         <p>
           {sampleShop
-            ? "견본 상점이라 이 브라우저에만 남고 실제로 접수되지 않아요."
+            ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
             : "남겨 주신 연락처로 견적을 알려 드릴게요."}
         </p>
         <Button asChild size="lg">
@@ -106,7 +106,7 @@ export default function Inquiry() {
           {error && <Alert tone="destructive">{error}</Alert>}
           <p className="text-soft-foreground">
             {sampleShop
-              ? "견본 상점이라 이 브라우저에만 남고 실제로 접수되지 않아요."
+              ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
               : "이름과 연락처는 문의에 답할 때만 써요."}
           </p>
           <Button type="submit" size="lg" disabled={busy}>
@@ -114,15 +114,11 @@ export default function Inquiry() {
           </Button>
         </form>
         <aside className="shop-summary" aria-label="전화와 메일 문의">
-          <p>
-            급하면 전화로 물어보세요.
-            <br />
-            <strong className="text-[22px]">{shopInfo.phone}</strong>
-          </p>
-          <p>
-            {shopInfo.hours}
-            <br />
-            {shopInfo.email}
+          <p>매주 같은 요일에 받는 정기 주문도 이 양식으로 남겨 주세요.</p>
+          <p className="whitespace-pre-line">
+            {[shopInfo.hours, shopInfo.phone, shopInfo.email]
+              .filter(Boolean)
+              .join("\n")}
           </p>
         </aside>
       </div>

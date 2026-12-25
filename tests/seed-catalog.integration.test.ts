@@ -83,13 +83,11 @@ it("moves the whole sample shop into the database with the same home, order and 
   expect(home.categories.map((c) => c.name)).toEqual(
     sampleData.categories.map((c) => c.name),
   );
-  expect(home.banners.map((b) => b.title)).toEqual(
-    sampleData.home.banners.map((b) => b.title),
-  );
-  // 배너의 카테고리 주소는 DB 가 새로 매긴 id 로 바뀐다.
-  const [, slug] = sampleData.home.banners[0].href.split("category=");
-  const linked = home.categories.find((c) => c.slug === slug)!;
-  expect(home.banners[0].href).toBe("/products?category=" + linked.id);
+  // 구역의 카테고리 주소는 DB 가 새로 매긴 id 로 바뀐다.
+  const gift = home.collections.find((section) => section.title === "설 선물")!;
+  const linked = home.categories.find((c) => c.slug === "gift")!;
+  expect(gift.href).toBe("/products?category=" + linked.id);
+  expect([gift.image, gift.mobileImage].every(Boolean)).toBe(true);
   const page = await catalogRepository.findAll(
     { search: "", status: "" },
     { page: 1, limit: 100 },

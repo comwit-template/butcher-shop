@@ -2,7 +2,6 @@
 
 import { useCatalog } from "@/services/app/state/catalog";
 import { storefrontText } from "@/lib/ui-text";
-import { EmptyState } from "@/lib/components/ui/empty-state";
 import { ProductCard } from "@/services/app/_components/product-card";
 
 // 읽는 상태: useCatalog list(.suspend — 기본 필터, 첫 페이지 8개). 목록 화면과 인자가 달라 캐시 키도 따로다.
@@ -24,7 +23,9 @@ export function NewArrivals() {
 
   return (
     <section className="shop-section">
-      <h2 className="shop-section-title">{storefrontText.newArrivals}</h2>
+      <div className="shop-section-head">
+        <h2>{storefrontText.newArrivals}</h2>
+      </div>
       <ul className="shop-product-grid">
         {list.data.items.map((product) => (
           <li key={product.id}>

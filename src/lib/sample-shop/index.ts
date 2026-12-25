@@ -1,5 +1,6 @@
 import {
   formatMoney,
+  formatOptions,
   type CartView,
   type CategoryView,
   type InquiryInput,
@@ -11,18 +12,13 @@ import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { InquiryAPI } from "@/services/app/api/inquiry";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
-import { banners, collections, groups, items } from "./items";
+import { collections, faqs, groups, guides, items } from "./items";
+import { photo, scenesOf } from "./photos";
 
 /** 로그인 없이 쓰는 견본 손님. 장바구니 캐시 키로만 쓴다. */
 export const SAMPLE_SHOPPER = "sample-shopper";
 const SHIPPING_FEE = 3000;
 const FREE_SHIPPING_FROM = 70000;
-
-const picture = (name: string, width: number, height: number) => ({
-  url: `/sample/${name}.webp`,
-  width,
-  height,
-});
 
 const categories: CategoryView[] = groups.map(({ id, name }) => ({
   id,
@@ -34,79 +30,104 @@ function weight(grams: number) {
   return grams >= 1000 ? `${grams / 1000}kg` : `${grams}g`;
 }
 
-/** 상세 화면의 표가 되는 "이름: 값" 줄. 관리자 상품 설명에서 같은 형식으로 고친다. */
+const LABEL = "포장 라벨에 표시";
+/** 상세 화면의 표와 굽는 법이 되는 "이름: 값" 줄. 관리자 상품 설명에서 같은 형식으로 고친다. */
 function facts(item: (typeof items)[number]) {
+  const meat = !item.type;
   return [
     item.cut && `부위: ${item.cut}`,
-    item.grade && `등급: ${item.grade} (견본)`,
+    item.grade && `등급: ${item.grade}`,
     `원산지: ${item.origin}`,
-    item.grade && "도축일: 0000.00.00 (견본)",
-    item.grade && "이력번호: 0000-0000-0000 (견본)",
+    `식품 유형: ${item.type ?? "포장육"}`,
+    `생산자: ${meat ? `${shopInfo.company} (썰고 포장한 곳)` : LABEL}`,
+    meat && `도축장: ${LABEL}`,
+    meat && `도축일: ${LABEL}`,
+    item.grade && `이력(묶음)번호: ${LABEL}`,
+    item.group !== "side" && !meat && `원재료와 영양: ${LABEL}`,
+    `소비기한: ${LABEL}`,
     `보관: ${item.storage}`,
     `쓰임: ${item.use}`,
+    item.story && `부위 이야기: ${item.story}`,
+    item.slicing && `써는 이야기: ${item.slicing}`,
+    ...(item.cooking ?? []).map((line) =>
+      /^[\d.]+cm: /.test(line) ? `굽기 ${line}` : `조리: ${line}`,
+    ),
   ]
     .filter(Boolean)
     .join("\n");
 }
 
-const products: ProductView[] = items.map((item) => {
-  const skus = (item.packs ?? [1, 2, 3]).map((count) => {
-    const optionLabel =
-      weight(item.grams * count) + (count > 1 ? ` · ${count}팩` : "");
-    return {
-      id: `${item.id}-${count}`,
-      code: `${item.id}-${count}`,
-      options: [{ name: "중량", value: optionLabel }],
-      optionLabel,
-      price: item.price * count,
-      priceLabel: formatMoney(item.price * count),
-      onHand: 20,
-      reserved: 0,
-      available: 20,
-      active: true,
-    };
-  });
-  return {
-    id: item.id,
-    slug: item.id,
-    name: item.name,
-    description: `${item.text}\n\n${facts(item)}`,
-    categoryId: item.group,
-    status: "active",
-    statusLabel: "판매 중",
-    images: [
-      picture(item.id, 900, 900),
-      ...(item.group === "gift" ? [picture("wrap", 900, 900)] : []),
-    ],
-    skus,
-    priceLabel: formatMoney(item.price),
-    createdLabel: "",
-  };
-});
+/** 두께와 포장의 조합마다 하나. 맨 앞이 목록과 가격표에 나오는 값이다. */
+function skusOf(item: (typeof items)[number]) {
+  return (item.packs ?? [1, 2]).flatMap((count) =>
+    (item.thickness ?? [null]).map((cm) => {
+      const options = [
+        {
+          name: "중량",
+          value:
+            weight(item.grams * count) +
+            (item.unit && count > 1 ? ` (${count}${item.unit})` : ""),
+        },
+        ...(cm === null ? [] : [{ name: "두께", value: `${cm}cm` }]),
+      ];
+      const code = [item.id, count, cm === null ? null : cm * 10]
+        .filter((part) => part !== null)
+        .join("-");
+      return {
+        id: code,
+        code,
+        options,
+        optionLabel: formatOptions(options),
+        price: item.price * count,
+        priceLabel: formatMoney(item.price * count),
+        onHand: 20,
+        reserved: 0,
+        available: 20,
+        active: true,
+      };
+    }),
+  );
+}
+
+const products: ProductView[] = items.map((item) => ({
+  id: item.id,
+  slug: item.id,
+  name: item.name,
+  description: `${item.text}\n\n${facts(item)}`,
+  categoryId: item.group,
+  status: "active",
+  statusLabel: "판매 중",
+  images: [
+    photo(item.id),
+    ...scenesOf({ ...item, thickness: item.thickness?.[0] }),
+  ],
+  skus: skusOf(item),
+  priceLabel: formatMoney(item.price),
+  createdLabel: "",
+}));
 const productById = new Map(products.map((product) => [product.id, product]));
 const pick = (ids: readonly string[]) =>
   ids.flatMap((id) => productById.get(id) ?? []);
 
-/** 카테고리 사진. 견본에 있는 주소(slug)만 사진이 있고, 새로 만든 카테고리는 이름만 나온다. */
-export function sampleCategoryImage(slug: string) {
-  const group = groups.find((entry) => entry.id === slug);
-  return group ? `/sample/${group.image}.webp` : null;
-}
-
 const home: StorefrontView = {
   name: shopInfo.company,
   categories,
-  banners: banners.map((banner) => ({
-    ...banner,
-    image: picture(banner.image, 1920, 800),
-    enabled: true,
+  banners: [],
+  collections: collections.map(({ ids, ...section }) => ({
+    ...section,
+    image: "image" in section ? photo(section.image) : undefined,
+    mobileImage:
+      "mobileImage" in section ? photo(section.mobileImage) : undefined,
+    products: pick(ids),
   })),
-  collections: collections.map((section) => ({
-    title: section.title,
-    layout: section.layout,
-    image: "image" in section ? picture(section.image, 1200, 800) : undefined,
-    products: pick(section.ids),
+  shipping: { fee: SHIPPING_FEE, freeFrom: FREE_SHIPPING_FROM },
+  announcements: [{ text: shopInfo.dispatch, href: "" }],
+  guides: guides.map(({ image, productId, ...guide }) => ({
+    ...guide,
+    image: photo(image),
+    href: `/products/${productId}#cooking`,
   })),
+  faqs: [...faqs],
 };
 
 /** 스토리에서 같은 화면을 apiMock 데이터로 그릴 때 쓴다. */

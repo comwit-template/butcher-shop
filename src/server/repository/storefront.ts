@@ -24,7 +24,11 @@ export async function save(input: StorefrontInput) {
   const db = await getDb();
   const images = [
     ...input.banners.map((banner) => banner.image),
-    ...input.collections.flatMap((section) => section.image ?? []),
+    ...input.collections.flatMap((section) =>
+      [section.image, section.mobileImage].filter(
+        (image) => image !== undefined,
+      ),
+    ),
   ];
   for (const image of images) {
     const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");

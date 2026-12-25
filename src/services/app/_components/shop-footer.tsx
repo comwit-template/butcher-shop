@@ -1,35 +1,44 @@
 "use client";
+import { Fragment } from "react";
 import Link from "next/link";
-import { Button } from "@/lib/components/ui/button";
+import { Wordmark } from "@/lib/components/brand-mark";
 import { shopInfo } from "@/lib/shop-info";
+
+const contacts = [shopInfo.hours, shopInfo.phone, shopInfo.email].filter(
+  Boolean,
+);
+const details = [
+  ["대표", shopInfo.owner],
+  ["주소", shopInfo.address],
+  ["사업자등록번호", shopInfo.businessNumber],
+  ["통신판매업", shopInfo.mailOrderNumber],
+  ["축산물판매업", shopInfo.livestockSalesNumber],
+].filter(([, value]) => value);
 
 export function ShopFooter() {
   return (
     <footer className="shop-footer">
-      <div className="shop-wrap shop-bulk">
-        <p>식당이나 단체에서 쓰실 고기는 양에 맞춰 견적을 드려요.</p>
-        <Button asChild variant="outline">
-          <Link href="/inquiry">대량 주문 문의</Link>
-        </Button>
-      </div>
-      <div className="shop-wrap">
-        <p>
-          {shopInfo.company} · 대표 {shopInfo.owner}
-          <br />
-          사업자등록번호 {shopInfo.businessNumber} · 통신판매업{" "}
-          {shopInfo.mailOrderNumber}
-          <br />
-          축산물판매업 신고번호 {shopInfo.livestockSalesNumber}
-          <br />
-          {shopInfo.address} · {shopInfo.email}
-        </p>
-        <p>
-          고객센터
-          <br />
-          <strong>{shopInfo.phone}</strong>
-          <br />
-          {shopInfo.hours}
-        </p>
+      <div>
+        <div className="shop-footer-brand">
+          <Wordmark name={shopInfo.company} />
+          {contacts.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+        <nav aria-label="가게 안내">
+          <Link href="/products">전체 상품</Link>
+          <Link href="/products?view=price">오늘의 100g 가격</Link>
+          <Link href="/account">주문 내역</Link>
+          <Link href="/inquiry">식당·단체 대량 주문</Link>
+        </nav>
+        <dl>
+          {details.map(([name, value]) => (
+            <Fragment key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
       </div>
     </footer>
   );

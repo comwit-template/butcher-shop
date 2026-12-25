@@ -23,6 +23,9 @@ async function _find(): Promise<StorefrontView> {
         title: section.title,
         layout: section.layout,
         image: section.image,
+        mobileImage: section.mobileImage,
+        text: section.text,
+        href: section.href,
         products: (
           await Promise.all(
             [...new Set(section.productIds)].map(async (id) => {
@@ -48,6 +51,10 @@ async function _find(): Promise<StorefrontView> {
       banners: content.banners.filter((banner) => banner.enabled),
       collections: collections.filter((section) => section.products.length > 0),
       categories: await catalogRepository.findCategories(),
+      shipping: {
+        fee: Number(config.SHOP_SHIPPING_FEE),
+        freeFrom: Number(config.SHOP_FREE_SHIPPING_THRESHOLD),
+      },
     };
   });
 }

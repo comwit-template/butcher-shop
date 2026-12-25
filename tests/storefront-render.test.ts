@@ -14,42 +14,39 @@ vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: (select: (state: unknown) => unknown) =>
     select({ home: { suspend: () => ({ data: state.home }) } }),
 }));
+vi.mock("@/services/app/_components/use-add-to-cart", () => ({
+  useAddToCart: () => ({ busy: false, add: async () => true }),
+}));
 import { HomeContent } from "@/services/app/page/home/content";
-it("puts administrator banners before the real shopping content and omits the banner container when absent", () => {
-  state.home = {
-    name: "Shop",
-    banners: [
-      {
-        image: { url: "/test-banner.webp", width: 1200, height: 600 },
-        alt: "Registered banner",
-        href: "/products",
-        enabled: true,
-      },
-    ],
-    collections: [],
-    categories: [
-      { id: "category", name: "Registered category", slug: "category" },
-    ],
-  };
-  const render = () =>
-    renderToStaticMarkup(
-      createElement(HomeContent, {
-        newArrivals: createElement(
-          "section",
-          { "data-testid": "products" },
-          "Products",
-        ),
-      }),
-    );
-  const html = render();
-  expect(html.indexOf('aria-label="스토어 배너"')).toBeLessThan(
-    html.indexOf('aria-label="상품 카테고리"'),
+import { sampleData } from "@/lib/sample-shop";
+
+const render = () =>
+  renderToStaticMarkup(
+    createElement(HomeContent, {
+      newArrivals: createElement(
+        "section",
+        { "data-testid": "products" },
+        "Products",
+      ),
+    }),
   );
-  expect(html).toContain('alt="Registered banner"');
-  expect(html).toContain('href="/products"');
-  state.home.banners = [];
+
+it("opens with the 100g price board and products that can be added at once", () => {
+  state.home = sampleData.home;
+  const html = render();
+  const first = html.slice(0, html.indexOf("이번 주 기획전"));
+  expect(first).toContain("오늘의 100g 가격");
+  expect(first).toMatch(/data-selected="true"[^>]*><span>채끝<\/span>/);
+  expect(first).toContain("/products?category=beef&amp;cut=%EC%B1%84%EB%81%9D");
+  expect(first).toContain("한우 채끝 스테이크 300g");
+  expect(first).toContain(">담기<");
+  expect(html).not.toContain('data-testid="products"');
+});
+
+it("shows only registered content: no guides, questions or sections of its own", () => {
+  state.home = { name: "Shop", banners: [], collections: [], categories: [] };
   const empty = render();
-  expect(empty).not.toContain("shop-banners");
-  expect(empty).not.toContain("<img");
   expect(empty).toContain('data-testid="products"');
+  for (const word of ["굽는 법", "자주 묻는 것", "100g 가격</h2>"])
+    expect(empty).not.toContain(word);
 });

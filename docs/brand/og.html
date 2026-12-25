@@ -1,37 +1,25 @@
 <!doctype html>
-<!-- 공유 이미지의 원본. 이름, 한 줄, 사진, 색을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<!-- 공유 이미지의 원본. 로고와 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
 <meta charset="utf-8" />
-<link
-  rel="stylesheet"
-  href="../../node_modules/@fontsource/black-han-sans/index.css"
-/>
 <style>
   body {
+    display: grid;
+    grid-template-columns: 560px 640px;
     width: 1200px;
     height: 630px;
     margin: 0;
     overflow: hidden;
-    background: #0d402b url("../../public/sample/banner-hanwoo.webp") -230px 50% /
-      auto 630px;
-    color: #fff;
-    font-family: "Black Han Sans", sans-serif;
+    background: #fff;
   }
-  body > * {
-    position: absolute;
-    left: 116px;
-    margin: 0;
-    font-weight: 400;
+  .logo {
+    place-self: center;
+    width: 400px;
   }
-  h1 {
-    top: 200px;
-    font-size: 116px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-  p {
-    top: 336px;
-    font-size: 40px;
+  .photo {
+    width: 640px;
+    height: 630px;
+    object-fit: cover;
   }
 </style>
-<h1>채끝축산</h1>
-<p>부위별 100g 가격 그대로</p>
+<img class="logo" src="../../public/brand/wordmark.svg" alt="" />
+<img class="photo" src="../../public/sample/main-cut.webp" alt="" />

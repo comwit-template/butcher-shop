@@ -31,7 +31,7 @@ Run only the missing steps. Never print environment values.
 
 1. **Check what was given.** Read the message, any attached files and
    `src/lib/shop-info.ts`. Note what is filled in, what is blank and what still says
-   채끝축산 or a placeholder. If the shop is already live, change it in the admin
+   관악축산 or a placeholder. If the shop is already live, change it in the admin
    instead of the sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
    lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호, 축산물판매업
@@ -41,7 +41,7 @@ Run only the missing steps. Never print environment values.
    keep the sample there and list it at the end. Keep working on what is already known.
 3. **Fit the shop to the business.** Change every place in the table below, then open the
    home, `/products`, one product, `/inquiry`, the cart and the order sheet at 1440px and 390px.
-   `grep -rn "채끝축산" src public docs/brand` must find nothing.
+   `grep -rn "관악축산" src public docs/brand` must find nothing.
 4. **Say what will happen.** A database and a public photo storage will be created, the
    shop copied in, and the site switched to the real shop at the end. The setup message or
    a request to connect is the approval for the remaining steps, migration included: go

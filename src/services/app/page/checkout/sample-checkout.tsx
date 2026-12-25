@@ -4,7 +4,9 @@ import { useState } from "react";
 import { SAMPLE_SHOPPER, sampleOrders } from "@/lib/sample-shop";
 import type { SampleOrder } from "@/lib/sample-shop";
 import { Button } from "@/lib/components/ui/button";
+import { Wordmark } from "@/lib/components/brand-mark";
 import { formatMoney } from "@/lib/commerce";
+import { shopInfo } from "@/lib/shop-info";
 import { useHydrated } from "@/services/app/_components/use-hydrated";
 import { useCart } from "@/services/app/state/cart";
 import { CartSummary } from "../cart/summary";
@@ -20,6 +22,7 @@ export function SampleCheckout() {
   if (order)
     return (
       <main className="shop-section shop-empty">
+        <Wordmark name={shopInfo.company} />
         <h1 className="shop-page-title">주문을 받았어요</h1>
         <p>
           {order.items[0].name}
@@ -27,7 +30,7 @@ export function SampleCheckout() {
             ? ` 외 ${order.items.length - 1}개`
             : ""} · {order.totalLabel}
         </p>
-        <p>견본 상점이라 실제로 결제하거나 배송하지 않아요.</p>
+        <p>지금은 실제로 결제하거나 배송하지 않아요.</p>
         <Button asChild size="lg">
           <Link href="/account">주문 내역 보기</Link>
         </Button>
@@ -67,7 +70,7 @@ export function SampleCheckout() {
         </ul>
         <CartSummary cart={cart}>
           <p className="text-soft-foreground">
-            견본 상점이라 실제로 결제하거나 배송하지 않아요.
+            지금은 실제로 결제하거나 배송하지 않아요.
           </p>
           <Button
             onClick={() => {

@@ -1,27 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { ProductView } from "@/lib/commerce";
-import { pricePer100g } from "@/lib/product-text";
+import {
+  badgeOf,
+  grillTime,
+  namedWithWeight,
+  pricePer100g,
+  sellable,
+} from "@/lib/product-text";
 import { Button } from "@/lib/components/ui/button";
 import { Skeleton } from "@/lib/components/ui/skeleton";
-import { toast } from "@/lib/components/ui/toast";
-import { useCart } from "@/services/app/state/cart";
-import { useShopperId } from "./use-shopper-id";
+import { useAddToCart } from "./use-add-to-cart";
 
 /**
  * 상품 카드(목록·홈 공용). 정식 상세 주소로 가는 평범한 `<Link>` 다. 상세는 detail 모델의 `seed` 가 list 캐시에서
- * 이 항목을 찾아 바로 그린다(state.ai.md → Detail seed). 담기 버튼은 첫 옵션 하나를 바로 담는다.
+ * 이 항목을 찾아 바로 그린다(state.ai.md → Detail seed). 담기 단추는 첫 옵션 하나를 바로 담는다.
  */
-export function ProductCard({ product }: { product: ProductView }) {
+export function ProductCard({
+  product,
+  time = false,
+  line = false,
+}: {
+  product: ProductView;
+  /** 굽는 시간을 함께 적는다. */
+  time?: boolean;
+  /** 사진을 왼쪽에 작게 두고 글을 옆에 적는다. */
+  line?: boolean;
+}) {
   const image = product.images[0];
-  const sku = product.skus.find((item) => item.active && item.available > 0);
+  const sku = product.skus.find(sellable);
   const per100g = pricePer100g(product.skus[0]);
+  const grill = time ? grillTime(product) : null;
   return (
-    <article className="shop-card">
-      <Link href={`/products/${product.id}`} className="block">
+    <article className="shop-card" data-line={line || undefined}>
+      <Link href={`/products/${product.id}`}>
         <div className="shop-card-photo">
           {image ? (
             <img
@@ -34,21 +47,18 @@ export function ProductCard({ product }: { product: ProductView }) {
             />
           ) : null}
         </div>
-        <h3 className="mt-3.5 text-[17px] font-medium">
-          {product.name}
-          {product.skus[0]?.optionLabel ? (
-            <span className="text-muted-foreground">
-              {" "}
-              {product.skus[0].optionLabel}
-            </span>
-          ) : null}
-        </h3>
-        <p className="mt-1 text-[19px] font-bold">
-          {sku ? product.skus[0].priceLabel : "품절"}
-        </p>
-        {per100g && (
-          <p className="text-[14px] text-muted-foreground">100g {per100g}</p>
-        )}
+        <div className="shop-card-text">
+          <h3>{namedWithWeight(product)}</h3>
+          <p className="shop-card-price">
+            {sku ? product.skus[0].priceLabel : "품절"}
+          </p>
+          <p className="shop-card-note">
+            {[badgeOf(product), per100g && `100g ${per100g}`]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {grill && <p className="shop-card-note">{grill}</p>}
+        </div>
       </Link>
       {sku && <QuickAdd name={product.name} skuId={sku.id} />}
     </article>
@@ -56,9 +66,7 @@ export function ProductCard({ product }: { product: ProductView }) {
 }
 
 function QuickAdd({ name, skuId }: { name: string; skuId: string }) {
-  const router = useRouter();
-  const shopperId = useShopperId();
-  const cart = useCart((s) => ({ busy: s.isSaving, actions: s.actions }));
+  const cart = useAddToCart();
   return (
     <div className="shop-card-add">
       <Button
@@ -67,16 +75,9 @@ function QuickAdd({ name, skuId }: { name: string; skuId: string }) {
         type="button"
         aria-label={name + " 장바구니에 담기"}
         disabled={cart.busy}
-        onClick={async () => {
-          if (!shopperId) return router.push("/login");
-          if (await cart.actions.add(skuId, 1))
-            toast.success("장바구니에 담았어요", {
-              action: { label: "보기", onClick: () => router.push("/cart") },
-            });
-          else toast.error("담지 못했어요. 다시 시도해 주세요.");
-        }}
+        onClick={() => void cart.add(skuId)}
       >
-        <ShoppingCart size={20} />
+        담기
       </Button>
     </div>
   );
@@ -86,10 +87,10 @@ function QuickAdd({ name, skuId }: { name: string; skuId: string }) {
 export function ProductCardBones() {
   return (
     <div aria-hidden>
-      <Skeleton className="aspect-square w-full rounded-card" />
-      <Skeleton className="mt-3.5 h-6 w-3/4" />
-      <Skeleton className="mt-1 h-7 w-24" />
-      <Skeleton className="mt-1 h-5 w-20" />
+      <Skeleton className="aspect-square w-full" />
+      <Skeleton className="mt-2.5 h-5 w-3/4" />
+      <Skeleton className="mt-1 h-6 w-24" />
+      <Skeleton className="mt-1 h-4 w-28" />
     </div>
   );
 }

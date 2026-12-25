@@ -10,6 +10,9 @@ export const storefront = {
         title: section.title,
         layout: section.layout,
         image: section.image,
+        mobileImage: section.mobileImage,
+        text: section.text,
+        href: section.href,
         products: section.productIds.flatMap((id) =>
           db.products.filter(
             (product) => product.id === id && product.status === "active",

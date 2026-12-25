@@ -1,4 +1,4 @@
-# 채끝축산 쇼핑몰 템플릿
+# 관악축산 쇼핑몰 템플릿
 
 고기를 직접 썰어 파는 축산물 업체의 쇼핑몰입니다. 부위, 등급, 100g 가격을 보고 고릅니다. PC와 휴대폰 화면이 따로 맞춰져 있고, 휴대폰에서는 하단 탭으로 움직이고 홈 화면에 설치할 수 있습니다.
 
@@ -17,6 +17,9 @@
 주소와 영업시간:
 대표 상품과 가격:
 부위별 등급과 원산지:
+고를 수 있는 두께:
+주문 마감 시각과 쉬는 날:
+선물 포장 종류:
 배송비와 무료배송 기준:
 원하는 색이나 분위기:
 
@@ -42,14 +45,14 @@
 - 연결한 뒤 들어온 대량 주문 문의는 관리자 "대량 주문 문의"에서 봅니다.
 - 실제 상점은 `NEXT_PUBLIC_SHOP_MODE=live`일 때 열립니다.
 
-| 바꿀 것 | 파일 |
-| --- | --- |
-| 상품, 배너, 홈 진열 | `src/lib/sample-shop/items.ts` |
-| 사진 | `public/sample/` |
-| 가게 이름, 소개, 영업시간, 사업자 정보, 축산물판매업 신고번호 | `src/lib/shop-info.ts` |
-| 앱 아이콘 | `pnpm brand:icons <정사각형 사진>` |
-| 공유 이미지 | `docs/brand/og.html`을 고쳐 1200×630으로 찍은 `public/og.png` |
-| 색과 글씨 | `src/app/globals.css` |
+| 바꿀 것                                                       | 파일                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| 상품, 배너, 홈 진열                                           | `src/lib/sample-shop/items.ts`                                |
+| 사진                                                          | `public/sample/`                                              |
+| 가게 이름, 소개, 영업시간, 사업자 정보, 축산물판매업 신고번호 | `src/lib/shop-info.ts`                                        |
+| 앱 아이콘                                                     | `pnpm brand:icons <정사각형 사진>`                            |
+| 공유 이미지                                                   | `docs/brand/og.html`을 고쳐 1200×630으로 찍은 `public/og.png` |
+| 색과 글씨                                                     | `src/app/globals.css`                                         |
 
 [comwit/template](https://github.com/comwit/template)의 `shop` 브랜치에서 시작했습니다. 아래는 쇼핑몰 공통 기능 설명입니다. 가게 이름과 배너 글씨는 [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans), 진열 제목과 가격표 글씨는 [도현](https://fonts.google.com/specimen/Do+Hyeon)입니다. 둘 다 SIL Open Font License 1.1입니다.
 
@@ -212,7 +215,6 @@ pnpm drizzle-kit migrate
 개발 시 `pnpm run validate`, `pnpm test`, `pnpm run build`, `pnpm storybook:build`를 실행하세요. mutation testing은 포함하지 않습니다.
 
 배포와 배포 환경변수는 Comwit MCP로 합니다. 변경을 모두 커밋·푸시하고 `publish_project`로 배포한 뒤 `get_deployment_status`로 확인합니다. 환경변수는 `list_envs`·`upsert_envs`·`delete_env`를 씁니다. MCP로 배포할 수 없을 때만 **Comwit CLI 0.1.13 이상**을 사용합니다. `comwit version`으로 확인하고, 낮은 버전이면 npm 설치는 `npm install -g comwit-cli@latest`, 단독 바이너리는 `comwit update`로 올린 뒤 다시 확인합니다. 계정과 기존 Cloud 프로젝트·앱을 확인하고 `pnpm run validate` → 커밋·푸시 → `pnpm run build` → `comwit deploy --project "$COMWIT_PROJECT" --app "$COMWIT_APP" --package dist/brrrd` 순서로 진행합니다. 반환된 빌드가 활성 빌드와 같은지, 배포 페이지와 이미지가 열리는지 확인하고 링크를 전달합니다. 도메인 목록이 비어 있으면 앱 정보의 `default_url`을 사용하며 새 도메인을 만들지 않습니다. CLI를 쓰는 조건, 대상 환경값 로드, 상태 조회와 실패 복구는 [AGENTS.md의 Deploy](AGENTS.md#deploy)를 따릅니다. `pnpm run build`는 타입 오류가 있으면 멈추며, 큰 프로젝트는 `TYPECHECK_MAX_OLD_SPACE_SIZE`(MB, 기본 4096)로 검사기 힙을 늘릴 수 있습니다.
-
 
 ## SOLAPI 알림 / 문자
 
