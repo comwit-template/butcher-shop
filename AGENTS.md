@@ -32,7 +32,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog` and
   `useCart` read `src/lib/sample-shop`, and the cart, orders and bulk order inquiries stay in the
   visitor's browser. There is no login or payment.
-- Until then, change products, prices, banners and home sections in
+- Until then, change products, prices and home sections in
   `src/lib/sample-shop/items.ts`, photos in `public/sample/` and business details in
   `src/lib/shop-info.ts`.
 - After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
@@ -50,6 +50,9 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   > 주소와 영업시간:
   > 대표 상품과 가격:
   > 부위별 등급과 원산지:
+  > 고를 수 있는 두께:
+  > 주문 마감 시각과 쉬는 날:
+  > 선물 포장 종류:
   > 배송비와 무료배송 기준:
   > 원하는 색이나 분위기:
   >
@@ -63,10 +66,16 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second mock path or connect sample orders to payment.
 
-"원산지: 국내산" lines in a product description become the fact table on the detail
-page, and a weight in the option name ("300g") gives the 100g price. Grade, slaughter date
-and trace number are such lines too. In the sample they end with "(견본)" and use zeros: never
-invent real-looking ones, and never show a certification mark the owner has not proved.
+"원산지: 국내산 한우" lines in a product description become the fact table on the detail
+page; "부위 이야기:", "써는 이야기:" and "굽기 2cm: 센 불, 앞 2분, 뒤 1분 30초, 접시에서 5분"
+become its story and cooking guide. `src/lib/product-text.ts` reads them and also works out the
+100g price from the weight option ("300g"); the price board, lists and detail all use it.
+Slaughterhouse, slaughter date, trace number and expiry say "포장 라벨에 표시": never invent
+real-looking values, and never show a certification mark the owner has not proved. 1++ beef
+always names its marbling score next to the grade.
+Events (기획전), coupons, cooking stories (굽는 법, `/magazine`), notices, FAQ, home sections and
+the top notice are edited in the admin 콘텐츠 group; the sample ones live in
+`src/lib/sample-shop/content-items.ts` with dates counted from today. No sample reviews.
 Bulk order inquiries from `/inquiry` are saved in `inquiries` and answered in the admin.
 
 ---
@@ -268,7 +277,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Shop UI routing
 
 Before shopping UI work, read `docs/shop-design.md`. Keep the home page driven by
-administrator-managed banners, categories and real product listings. Reuse the
+administrator-managed home sections and real product listings. Reuse the
 existing `isMobile` decisions and installed mobile shell/route groups; do not run
 first-time app setup again. Preserve checkout's layout and payment widget lifecycle
 when extending navigation. No migration in `migrations/` has been applied anywhere yet;

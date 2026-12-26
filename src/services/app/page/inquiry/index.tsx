@@ -9,6 +9,8 @@ import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { TextField } from "@/lib/components/ui/text-field";
 import { Textarea } from "@/lib/components/ui/textarea";
+import { photo } from "@/lib/sample-shop/photos";
+import { Scene } from "@/services/app/_components/scene";
 import { useInquiry } from "@/services/app/state/inquiry";
 import { SampleInquiries } from "./sample-inquiries";
 
@@ -33,7 +35,7 @@ export default function Inquiry() {
         </p>
         <p>
           {sampleShop
-            ? "견본 상점이라 이 브라우저에만 남고 실제로 접수되지 않아요."
+            ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
             : "남겨 주신 연락처로 견적을 알려 드릴게요."}
         </p>
         <Button asChild size="lg">
@@ -48,6 +50,9 @@ export default function Inquiry() {
         식당, 급식, 행사처럼 많이 필요할 때 부위와 양을 적어 주세요. 썰어 드리는
         두께와 포장도 함께 맞춰 드려요.
       </p>
+      <div className="shop-inquiry-photo">
+        <Scene image={photo("shop-front")} />
+      </div>
       <div className="shop-inquiry">
         <form
           onSubmit={async (event) => {
@@ -106,7 +111,7 @@ export default function Inquiry() {
           {error && <Alert tone="destructive">{error}</Alert>}
           <p className="text-soft-foreground">
             {sampleShop
-              ? "견본 상점이라 이 브라우저에만 남고 실제로 접수되지 않아요."
+              ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
               : "이름과 연락처는 문의에 답할 때만 써요."}
           </p>
           <Button type="submit" size="lg" disabled={busy}>
@@ -114,15 +119,11 @@ export default function Inquiry() {
           </Button>
         </form>
         <aside className="shop-summary" aria-label="전화와 메일 문의">
-          <p>
-            급하면 전화로 물어보세요.
-            <br />
-            <strong className="text-[22px]">{shopInfo.phone}</strong>
-          </p>
-          <p>
-            {shopInfo.hours}
-            <br />
-            {shopInfo.email}
+          <p>매주 같은 요일에 받는 정기 주문도 이 양식으로 남겨 주세요.</p>
+          <p className="whitespace-pre-line">
+            {[shopInfo.hours, shopInfo.phone, shopInfo.email]
+              .filter(Boolean)
+              .join("\n")}
           </p>
         </aside>
       </div>

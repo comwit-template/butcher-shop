@@ -31,17 +31,18 @@ Run only the missing steps. Never print environment values.
 
 1. **Check what was given.** Read the message, any attached files and
    `src/lib/shop-info.ts`. Note what is filled in, what is blank and what still says
-   채끝축산 or a placeholder. If the shop is already live, change it in the admin
+   관악축산 or a placeholder. If the shop is already live, change it in the admin
    instead of the sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
    lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호, 축산물판매업
-   신고번호), grade, origin, slaughter date and trace number for each product, a logo and
+   신고번호), grade and origin for each cut, the thicknesses they cut, the order
+   cutoff time and closed days, gift wrapping, a logo and
    photos if they have any, and the admin login ID and password (step 9). Do not ask again
    for what was given. If the owner says to decide or leaves something open,
    keep the sample there and list it at the end. Keep working on what is already known.
 3. **Fit the shop to the business.** Change every place in the table below, then open the
    home, `/products`, one product, `/inquiry`, the cart and the order sheet at 1440px and 390px.
-   `grep -rn "채끝축산" src public docs/brand` must find nothing.
+   `grep -rn "관악축산" src public docs/brand` must find nothing.
 4. **Say what will happen.** A database and a public photo storage will be created, the
    shop copied in, and the site switched to the real shop at the end. The setup message or
    a request to connect is the approval for the remaining steps, migration included: go
@@ -52,8 +53,8 @@ Run only the missing steps. Never print environment values.
 6. **Create the tables.** Summarize `migrations/`, then run `pnpm drizzle-kit migrate`.
    If the database already holds other tables, stop and ask.
 7. **Copy the shop.** Run `pnpm seed:catalog`. It uploads the photos and registers the
-   categories, products with their weight options, prices and stock, banners and home
-   sections. If it stops, fix the cause and run it again: it continues where it stopped,
+   categories, products with their thickness and weight options, prices and stock, home
+   sections, events, coupons, cooking stories, notices and FAQ. If it stops, fix the cause and run it again: it continues where it stopped,
    and it never overwrites a product the owner edited or a saved home.
 8. **Settings.** Put these in the local `.env` and in `upsert_envs`:
    `NEXT_PUBLIC_SHOP_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
@@ -77,15 +78,17 @@ certifications, origins or allergens; leave out what is unknown and list it at t
 | --- | --- |
 | Name and logo text, one-line intro, contact, address, opening hours, business numbers | `src/lib/shop-info.ts` (`company` is the name). Header, footer, app name and tab titles follow it. |
 | Tab titles and search descriptions | `title` in `src/app/layout.tsx`, `metadata` in `src/app/(app)/(detail)/inquiry/page.tsx` |
-| Categories, products, prices, weights | `groups` and `items` in `src/lib/sample-shop/items.ts`. `price` is for one pack of `grams`; the 100g price is worked out from it. Replace the sample products; do not mix them with real ones. |
-| Grade, origin, slaughter date, trace number | `facts()` in `src/lib/sample-shop/index.ts` writes these lines and marks them "(견본)" with zeros. Use the owner's real values there and drop the mark only for those; remove a line that has no value. |
-| Banners and home sections | `banners` and `collections` in `items.ts`. They point at category and product ids, so change them with the products. |
-| Delivery fee and free delivery | `SHIPPING_FEE` and `FREE_SHIPPING_FROM` in `src/lib/sample-shop/index.ts`, and `SHOP_SHIPPING_FEE` and `SHOP_FREE_SHIPPING_THRESHOLD` in `.env` and `upsert_envs`. The cart test in `tests/sample-shop.test.ts` states the same numbers. |
+| Categories, products, prices, thickness, weights | `groups` and `items` in `src/lib/sample-shop/items.ts`. `price` is for the smallest pack of `grams`; the 100g price is worked out from it. `thickness` lists the cuts in cm, the first one is preselected, and each needs its line in `cooking`. Replace the sample products; do not mix them with real ones. |
+| Grade, origin, trace number | `items` holds grade and origin; `facts()` in `src/lib/sample-shop/index.ts` writes the product information lines. Slaughterhouse, slaughter date, trace number and expiry stay "포장 라벨에 표시" unless the owner wants real values on the page. Write the marbling score next to 1++. |
+| Home sections | `collections` in `items.ts`: the price board, the big product, rows and gifts, in order. They point at product ids, so change them with the products. |
+| Events, coupons, notice bar, cooking stories, notices, FAQ | `src/lib/sample-shop/content-items.ts`. Keep only what the owner will really run; delete the rest. Never show a price before discount that was not charged. |
+| "평일 오후 2시 전에 주문하면 그날 보내요", packing, storage, exchange rules | `dispatch`, `packing`, `storageGuide`, `deliveryGuide` in `src/lib/shop-info.ts`. Write only what the owner really does: ask for the cutoff time and closed days. |
+| Delivery fee and free delivery | `SHIPPING_FEE` and `FREE_SHIPPING_FROM` in `src/lib/sample-shop/bag.ts`, and `SHOP_SHIPPING_FEE` and `SHOP_FREE_SHIPPING_THRESHOLD` in `.env` and `upsert_envs`. The cart test in `tests/sample-shop.test.ts` states the same numbers. |
 | Bulk order inquiry | `/inquiry` and its words in `src/services/app/page/inquiry/index.tsx`. Without bulk orders, remove the link in `src/services/app/_components/shop-footer.tsx`. |
 | Words such as 고기, 식당, 정육 | `grep -rn "고기\|한우\|한돈\|식당\|축산" src/services src/app src/lib/ui-text.ts` |
 | Colors | The `:root` block in `src/app/globals.css`, `themeColor` in `src/lib/pwa/config.ts`. Keep text contrast at 4.5:1 or more. |
-| Sign lettering | The `@fontsource` packages imported in `src/app/layout.tsx` and `.storybook/preview.tsx`, `--logo-font` and `--sign-font` |
-| Photos | `public/sample/{product id}.webp`, square; banners are 1920×800. Use the owner's photos. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
+| Logo | `src/lib/components/brand-mark.tsx` holds the drawn sample name. When `company` changes, the new name shows as bold text; put the owner's logo SVG there if they have one. |
+| Photos | `public/sample/{product id}.webp`, square; scene photos and their sizes are listed in `src/lib/sample-shop/photos.ts`. Use the owner's photos. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
 | Favicon, app icon | `pnpm brand:icons <square picture>` |
 | Share image | Edit `docs/brand/og.html`, open it at 1200×630 and save the screenshot as `public/og.png` |
 
@@ -102,12 +105,12 @@ certifications, origins or allergens; leave out what is unknown and list it at t
 
 - What still uses the sample: photos, texts and details the owner did not give.
 - The live shop looks like the one just checked. Give the full admin address and say where things are:
-  상품과 SKU for products, photos, options and prices; 재고 for stock; 연결 설정 for
-  banners and home sections; 대량 주문 문의 for inquiries from restaurants and groups.
-- Grade, slaughter date and trace number are "이름: 값" lines in the product description.
-  The copied ones end with "(견본)" and must be replaced or removed before selling.
+  상품과 SKU for products, photos, options and prices; 재고 for stock; 홈 화면 for the
+  notice bar and home sections; 기획전, 쿠폰, 굽는 법, 리뷰, 공지와 자주 묻는 것 for the rest; 대량 주문 문의 for inquiries from restaurants and groups.
+- Grade, origin, cooking times and the label notes are "이름: 값" lines in the product
+  description. The copied grades and origins are examples and must be checked before selling.
 - The copied products and stock are examples. Name what must be replaced before
-  selling: products, prices, origins, stock and business details. The photos are AI-made.
+  selling: products, prices, grades, origins, stock, events, coupons and business details. The photos are AI-made.
 - Orders open only after payment is set up. Until then checkout shows that payment
   is being prepared. Continue with "Payment continuation" in `AGENTS.md` when asked.
 
@@ -115,5 +118,5 @@ certifications, origins or allergens; leave out what is unknown and list it at t
 
 - Do not switch to live before step 7 succeeds: an empty database shows an empty shop.
 - Do not edit `src/lib/sample-shop` to change a live shop. Change it in the admin.
-- Do not delete `src/lib/sample-shop` or `public/sample`. Category photos on the
-  home still use them, and stories and tests read them.
+- Do not delete `src/lib/sample-shop` or `public/sample`. The cooking, packing
+  and storage photos still use them, and stories and tests read them.

@@ -4,7 +4,6 @@ import {
   formatOptions,
   formatOrderNumber,
 } from "@/lib/commerce";
-import { sampleData } from "@/lib/sample-shop";
 import { kstCompactDateTime } from "@/lib/kst";
 import type {
   ProductView,
@@ -16,6 +15,11 @@ import type {
   InquiryView,
   SettingsView,
 } from "@/lib/commerce";
+import { homeSection } from "@/lib/storefront";
+import type { ReviewRow } from "@/lib/content";
+import { sampleData } from "@/lib/sample-shop";
+import { sampleContent } from "@/lib/sample-shop/content-items";
+import type { MockContent } from "./mocks/content";
 import type { ListQuery } from "@/services/admin/_components/commerce";
 export const product: ProductView = {
   id: "0195aa00-1111-7111-8111-111111111111",
@@ -93,6 +97,9 @@ export const order: OrderView = {
   createdLabel: kstCompactDateTime(new Date("2026-10-14T10:00:00+09:00")),
   expiresLabel: kstCompactDateTime(new Date("2026-10-14T10:30:00+09:00")),
   subtotalLabel: formatMoney(58000),
+  discount: 0,
+  discountLabel: "-0원",
+  couponName: null,
   shippingFee: 0,
   shippingLabel: "0원",
   address: {
@@ -115,6 +122,8 @@ export const order: OrderView = {
       quantity: 2,
       refundedQuantity: 0,
       refundableQuantity: 2,
+      discount: 0,
+      refundedAmount: 0,
       image: null,
     },
   ],
@@ -181,7 +190,6 @@ export function listQuery<T>(
   };
 }
 
-/** 견본 상품과 진열을 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터. */
 export const inquiry: InquiryView = {
   id: "0195aa00-9999-7999-8999-999999999999",
   organization: "예시식당",
@@ -193,6 +201,53 @@ export const inquiry: InquiryView = {
   statusLabel: "새 문의",
   createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
 };
+const content = sampleContent();
+const productNamed = (id: string) =>
+  sampleData.products.find((item) => item.id === id)!;
+/** 스토리에서만 쓰는 리뷰. 견본 상점과 `seed:catalog` 에는 들어가지 않는다. */
+export const reviewExamples: ReviewRow[] = [
+  {
+    id: "review-1",
+    productId: "striploin",
+    productName: productNamed("striploin").name,
+    author: "예**",
+    rating: 5,
+    content:
+      "스토리북 예시 리뷰입니다. 사진과 두께, 굽기가 함께 나오는 모습을 봅니다.",
+    images: [productNamed("striploin").images[0]],
+    attributes: [
+      { name: "두께", value: "2cm" },
+      { name: "굽기", value: "미디엄" },
+    ],
+    optionLabel: "300g · 2cm",
+    dateLabel: "2026. 10. 14.",
+    reply: "스토리북 예시 답글입니다.",
+    status: "visible",
+    statusLabel: "공개",
+    featured: true,
+  },
+  {
+    id: "review-2",
+    productId: "striploin",
+    productName: productNamed("striploin").name,
+    author: "시**",
+    rating: 4,
+    content: "스토리북 예시 리뷰입니다. 사진이 없는 리뷰입니다.",
+    images: [],
+    attributes: [
+      { name: "두께", value: "3cm 넘게" },
+      { name: "굽기", value: "레어" },
+    ],
+    optionLabel: "600g · 3cm",
+    dateLabel: "2026. 10. 12.",
+    reply: null,
+    status: "visible",
+    statusLabel: "공개",
+    featured: false,
+  },
+];
+
+/** 견본 상품, 구역, 기획전을 관리자가 모두 등록한 상태로 옮긴 apiMock 데이터. */
 export const filledShop = {
   products: sampleData.products.map((item) => ({
     ...item,
@@ -201,11 +256,24 @@ export const filledShop = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(
-      ({ products, ...section }) => ({
-        ...section,
-        productIds: products.map((item) => item.id),
-      }),
+    announcements: content.announcements,
+    sections: sampleData.home.sections.map((section) =>
+      section.type === "products"
+        ? homeSection("products", {
+            ...section,
+            productIds: section.products.map((item) => item.id),
+            limit: 24,
+          })
+        : homeSection(section.type, {
+            title: "title" in section ? section.title : "",
+          }),
     ),
   },
+  content: {
+    ...content,
+    events: content.events.map((event) => ({ ...event, id: event.slug })),
+    articles: content.articles.map((item) => ({ ...item, id: item.slug })),
+    claims: [],
+    reviews: [],
+  } satisfies MockContent,
 };

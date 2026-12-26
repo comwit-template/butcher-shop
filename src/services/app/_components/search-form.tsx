@@ -4,39 +4,44 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/lib/components/ui/button";
 import { storefrontText as text } from "@/lib/ui-text";
 
-/** 상품 검색창. 데스크톱은 머리에, 휴대폰은 상품 목록에 놓는다. */
+/** 상품 검색창. 머리글의 "검색"을 누르면 그 아래로 열린다. */
 export function SearchForm({
-  search = "",
-  hrefFor = (value) =>
-    value ? "/products?search=" + encodeURIComponent(value) : "/products",
+  autoFocus,
+  onDone,
 }: {
-  search?: string;
-  hrefFor?: (search: string) => string;
+  autoFocus?: boolean;
+  onDone?: () => void;
 }) {
   const router = useRouter();
   return (
     <form
-      key={search}
       role="search"
       className="shop-search"
       onSubmit={(event) => {
         event.preventDefault();
-        const value = new FormData(event.currentTarget).get("search");
-        router.push(hrefFor(String(value ?? "").trim()));
+        const value = String(
+          new FormData(event.currentTarget).get("search") ?? "",
+        ).trim();
+        onDone?.();
+        router.push(
+          value ? "/products?search=" + encodeURIComponent(value) : "/products",
+        );
       }}
     >
       <input
         name="search"
-        defaultValue={search}
         maxLength={120}
+        ref={(input) => {
+          if (autoFocus) input?.focus();
+        }}
         aria-label={text.searchProducts}
-        placeholder="어떤 고기를 찾으세요?"
+        placeholder="부위나 요리 이름으로 찾기"
       />
       <Button
         variant="plain"
         size="none"
         type="submit"
-        aria-label={text.search}
+        aria-label={text.searchProducts + "하기"}
       >
         <Search size={22} />
       </Button>

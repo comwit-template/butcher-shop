@@ -1,5 +1,5 @@
-import { HouseIcon, SearchIcon, UserRoundIcon } from "@comwit/ui/icons";
-import { ShoppingCart } from "lucide-react";
+import { HouseIcon, UserRoundIcon } from "@comwit/ui/icons";
+import { Beef, CalendarDays, ShoppingCart } from "lucide-react";
 import type { AppTab } from "@/lib/components/ui/tab-bar";
 
 /**
@@ -9,9 +9,10 @@ import type { AppTab } from "@/lib/components/ui/tab-bar";
  */
 export const APP_TABS: readonly AppTab[] = [
   { href: "/", label: "홈", icon: HouseIcon },
-  { href: "/products", label: "상품", icon: SearchIcon },
+  { href: "/products", label: "고기", icon: Beef },
+  { href: "/events", label: "기획전", icon: CalendarDays },
   { href: "/cart", label: "장바구니", icon: ShoppingCart },
-  { href: "/account", label: "내 계정", icon: UserRoundIcon },
+  { href: "/account", label: "마이", icon: UserRoundIcon },
 ];
 
 /** Tab hrefs in order, for custom rules: appTransitions(APP_TAB_PATHS, { transitions }). */

@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { useCart } from "@/services/app/state/cart";
 import { useUser } from "@/services/app/state/user";
 import { useCheckout, type WidgetSession } from "@/services/app/state/checkout";
+import { useHydrated } from "@/services/app/_components/use-hydrated";
+import { CouponPicker, useChosenCoupon } from "./coupon-picker";
 import { AddressSearch } from "@/lib/components/address-search";
 import { Button } from "@/lib/components/ui/button";
 import { TextField } from "@/lib/components/ui/text-field";
@@ -20,7 +22,15 @@ export function CheckoutSection() {
     cart: member ? s.cart.load(member.id) : s.cart,
     busy: s.isSaving || s.cart.isLoading,
   }));
-  const { items = [], total = 0, shippingFee: shipping = 0 } = cart.data ?? {};
+  const {
+    items = [],
+    subtotal = 0,
+    shippingFee: shipping = 0,
+  } = cart.data ?? {};
+  const [couponId, setCouponId] = useState<string | null>(null);
+  const coupon = useChosenCoupon(items, member ? couponId : null);
+  const discount = coupon?.discount ?? 0;
+  const total = subtotal + shipping - discount;
   const { actions, pending, error, widget } = useCheckout((s) => ({
     actions: s.actions,
     widget: member ? s.widget.load(member.id) : s.widget,
@@ -30,19 +40,17 @@ export function CheckoutSection() {
   const request = useRef({ payload: "", key: "" });
   const [place, setPlace] = useState({ postalCode: "", address: "" });
   const detailInput = useRef<HTMLInputElement>(null);
+  const hydrated = useHydrated();
   if (!member)
     return (
       <div className="mx-auto max-w-lg py-16">
         <Link href="/login">로그인 후 주문하기</Link>
       </div>
     );
+  // 머리글이 장바구니를 먼저 받아 두면 서버가 그린 "불러오는 중"과 달라진다. 첫 화면을 맞춘 다음에 내용을 그린다.
+  if (!hydrated) return <LoadingCart />;
   if (cart.isError) return <p role="alert">{cart.error}</p>;
-  if (busy && !items.length)
-    return (
-      <p className="py-16 text-center text-muted-foreground">
-        장바구니를 불러오는 중입니다.
-      </p>
-    );
+  if (busy && !items.length) return <LoadingCart />;
   if (!items.length)
     return (
       <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
@@ -51,7 +59,7 @@ export function CheckoutSection() {
     );
   return (
     <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
+      <h1 className="shop-page-title">주문서</h1>
       {items.map((line) => (
         <div
           key={line.skuId}
@@ -66,8 +74,21 @@ export function CheckoutSection() {
           <b>{formatMoney(line.unitPrice * line.quantity)}</b>
         </div>
       ))}
+      <CouponPicker
+        items={items}
+        selected={coupon?.id ?? null}
+        onChange={(next) => setCouponId(next?.id ?? null)}
+      />
+      {discount > 0 && (
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+          쿠폰 할인<b>-{formatMoney(discount)}</b>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-        배송비<b>{formatMoney(shipping)}</b>
+        배송비<b>{shipping ? formatMoney(shipping) : "무료"}</b>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-4 text-title-md font-bold">
+        합계<strong>{formatMoney(total)}</strong>
       </div>
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
@@ -106,6 +127,7 @@ export function CheckoutSection() {
               const payload = JSON.stringify({
                 items,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 total,
               });
               if (request.current.payload !== payload)
@@ -117,6 +139,7 @@ export function CheckoutSection() {
                 })),
                 expectedTotal: total,
                 address: result.data,
+                couponClaimId: coupon?.id,
                 requestKey: request.current.key,
               });
               if (prepared) await actions.pay(session);
@@ -197,5 +220,13 @@ export function CheckoutSection() {
         </>
       )}
     </section>
+  );
+}
+
+function LoadingCart() {
+  return (
+    <p className="py-16 text-center text-muted-foreground">
+      장바구니를 불러오는 중입니다.
+    </p>
   );
 }

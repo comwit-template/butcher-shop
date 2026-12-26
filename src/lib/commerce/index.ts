@@ -120,6 +120,8 @@ export const checkoutSchema = z
       .min(1)
       .max(50),
     address: addressSchema,
+    /** 받은 쿠폰 한 장(`coupon_claims.id`). */
+    couponClaimId: entityId.nullish(),
     requestKey,
   })
   .superRefine((value, ctx) => {
@@ -236,4 +238,19 @@ export const emptyPage = <T>() => ({
   limit: 20,
   totalPages: 0,
 });
+export {
+  benefitLabel,
+  conditionLabel,
+  couponCode,
+  couponSchema,
+  freshCoupon,
+  quoteCoupon,
+  refundAmount,
+  type CouponChoice,
+  type CouponClaimView,
+  type CouponInput,
+  type CouponRow,
+  type CouponTerms,
+  type CouponView,
+} from "./coupon";
 export type * from "./types";

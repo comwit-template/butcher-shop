@@ -1,28 +1,41 @@
 import {
   formatMoney,
+  formatOptions,
+  formatPriceRange,
   type CartView,
   type CategoryView,
   type InquiryInput,
   type ProductView,
 } from "@/lib/commerce";
 import { shopInfo } from "@/lib/shop-info";
-import type { StorefrontView } from "@/lib/storefront";
+import type { SectionView, StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { InquiryAPI } from "@/services/app/api/inquiry";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
-import { banners, collections, groups, items } from "./items";
+import {
+  sampleContentApis,
+  sampleHomeContent,
+  sampleNotices,
+  sampleReviews,
+  spendSampleCoupon,
+} from "./content";
+import {
+  CART_KEY,
+  FREE_SHIPPING_FROM,
+  linesOf,
+  SHIPPING_FEE,
+  shippingFor,
+} from "./bag";
+import { read, write } from "./browser";
+import { collections, groups, items } from "./items";
+
+import { photo, scenesOf } from "./photos";
+
+export { sampleNotices, sampleReviews };
 
 /** 로그인 없이 쓰는 견본 손님. 장바구니 캐시 키로만 쓴다. */
 export const SAMPLE_SHOPPER = "sample-shopper";
-const SHIPPING_FEE = 3000;
-const FREE_SHIPPING_FROM = 70000;
-
-const picture = (name: string, width: number, height: number) => ({
-  url: `/sample/${name}.webp`,
-  width,
-  height,
-});
 
 const categories: CategoryView[] = groups.map(({ id, name }) => ({
   id,
@@ -34,38 +47,67 @@ function weight(grams: number) {
   return grams >= 1000 ? `${grams / 1000}kg` : `${grams}g`;
 }
 
-/** 상세 화면의 표가 되는 "이름: 값" 줄. 관리자 상품 설명에서 같은 형식으로 고친다. */
+const LABEL = "포장 라벨에 표시";
+/** 상세 화면의 표와 굽는 법이 되는 "이름: 값" 줄. 관리자 상품 설명에서 같은 형식으로 고친다. */
 function facts(item: (typeof items)[number]) {
+  const meat = !item.type;
   return [
     item.cut && `부위: ${item.cut}`,
-    item.grade && `등급: ${item.grade} (견본)`,
+    item.grade && `등급: ${item.grade}`,
     `원산지: ${item.origin}`,
-    item.grade && "도축일: 0000.00.00 (견본)",
-    item.grade && "이력번호: 0000-0000-0000 (견본)",
+    `식품 유형: ${item.type ?? "포장육"}`,
+    `생산자: ${meat ? `${shopInfo.company} (썰고 포장한 곳)` : LABEL}`,
+    meat && `도축장: ${LABEL}`,
+    meat && `도축일: ${LABEL}`,
+    item.grade && `이력(묶음)번호: ${LABEL}`,
+    item.group !== "side" && !meat && `원재료와 영양: ${LABEL}`,
+    `소비기한: ${LABEL}`,
     `보관: ${item.storage}`,
     `쓰임: ${item.use}`,
+    item.story && `부위 이야기: ${item.story}`,
+    item.slicing && `써는 이야기: ${item.slicing}`,
+    ...(item.cooking ?? []).map((line) =>
+      /^[\d.]+cm: /.test(line) ? `굽기 ${line}` : `조리: ${line}`,
+    ),
   ]
     .filter(Boolean)
     .join("\n");
 }
 
+/** 두께와 포장의 조합마다 하나. 맨 앞이 목록과 가격표에 나오는 값이다. */
+function skusOf(item: (typeof items)[number]) {
+  return (item.packs ?? [1, 2]).flatMap((count) =>
+    (item.thickness ?? [null]).map((cm) => {
+      const options = [
+        {
+          name: "중량",
+          value:
+            weight(item.grams * count) +
+            (item.unit && count > 1 ? ` (${count}${item.unit})` : ""),
+        },
+        ...(cm === null ? [] : [{ name: "두께", value: `${cm}cm` }]),
+      ];
+      const code = [item.id, count, cm === null ? null : cm * 10]
+        .filter((part) => part !== null)
+        .join("-");
+      return {
+        id: code,
+        code,
+        options,
+        optionLabel: formatOptions(options),
+        price: item.price * count,
+        priceLabel: formatMoney(item.price * count),
+        onHand: 20,
+        reserved: 0,
+        available: 20,
+        active: true,
+      };
+    }),
+  );
+}
+
 const products: ProductView[] = items.map((item) => {
-  const skus = (item.packs ?? [1, 2, 3]).map((count) => {
-    const optionLabel =
-      weight(item.grams * count) + (count > 1 ? ` · ${count}팩` : "");
-    return {
-      id: `${item.id}-${count}`,
-      code: `${item.id}-${count}`,
-      options: [{ name: "중량", value: optionLabel }],
-      optionLabel,
-      price: item.price * count,
-      priceLabel: formatMoney(item.price * count),
-      onHand: 20,
-      reserved: 0,
-      available: 20,
-      active: true,
-    };
-  });
+  const skus = skusOf(item);
   return {
     id: item.id,
     slug: item.id,
@@ -75,11 +117,11 @@ const products: ProductView[] = items.map((item) => {
     status: "active",
     statusLabel: "판매 중",
     images: [
-      picture(item.id, 900, 900),
-      ...(item.group === "gift" ? [picture("wrap", 900, 900)] : []),
+      photo(item.id),
+      ...scenesOf({ ...item, thickness: item.thickness?.[0] }),
     ],
     skus,
-    priceLabel: formatMoney(item.price),
+    priceLabel: formatPriceRange(skus.map((sku) => sku.price)),
     createdLabel: "",
   };
 });
@@ -87,34 +129,59 @@ const productById = new Map(products.map((product) => [product.id, product]));
 const pick = (ids: readonly string[]) =>
   ids.flatMap((id) => productById.get(id) ?? []);
 
-/** 카테고리 사진. 견본에 있는 주소(slug)만 사진이 있고, 새로 만든 카테고리는 이름만 나온다. */
-export function sampleCategoryImage(slug: string) {
-  const group = groups.find((entry) => entry.id === slug);
-  return group ? `/sample/${group.image}.webp` : null;
+/** 기획전 기간과 띠 안내가 오늘에 맞게 나오도록 부를 때마다 만든다. */
+function home(): StorefrontView {
+  const { events, eventProductIds, articles, ...content } = sampleHomeContent();
+  const sections = collections.flatMap((section): SectionView[] => {
+    const { title, layout } = section;
+    if (layout === "events")
+      return events.length
+        ? [{ type: "events", title, events, products: pick(eventProductIds) }]
+        : [];
+    if (layout === "articles")
+      return articles.length ? [{ type: "articles", title, articles }] : [];
+    return [
+      {
+        type: "products",
+        source: "manual",
+        title,
+        layout,
+        image: "image" in section ? photo(section.image) : undefined,
+        mobileImage:
+          "mobileImage" in section ? photo(section.mobileImage) : undefined,
+        text: "text" in section ? section.text : "",
+        href: "href" in section ? section.href : "",
+        products: pick(section.ids),
+      },
+    ];
+  });
+  return {
+    name: shopInfo.company,
+    categories,
+    banners: [],
+    sections,
+    shipping: { fee: SHIPPING_FEE, freeFrom: FREE_SHIPPING_FROM },
+    ...content,
+  };
 }
 
-const home: StorefrontView = {
-  name: shopInfo.company,
+/** 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
+export const sampleData = {
+  products,
   categories,
-  banners: banners.map((banner) => ({
-    ...banner,
-    image: picture(banner.image, 1920, 800),
-    enabled: true,
-  })),
-  collections: collections.map((section) => ({
-    title: section.title,
-    layout: section.layout,
-    image: "image" in section ? picture(section.image, 1200, 800) : undefined,
-    products: pick(section.ids),
-  })),
+  get home() {
+    return home();
+  },
 };
-
-/** 스토리에서 같은 화면을 apiMock 데이터로 그릴 때 쓴다. */
-export const sampleData = { products, categories, home };
 
 export const sampleStorefront: StorefrontAPI = {
-  find: async () => structuredClone(home),
+  find: async () => structuredClone(home()),
 };
+export const {
+  events: sampleEvents,
+  articles: sampleArticles,
+  coupons: sampleCoupons,
+} = sampleContentApis(productById);
 
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
@@ -143,44 +210,16 @@ export const sampleCatalog: CatalogAPI = {
   },
 };
 
-const CART_KEY = "sample-shop-cart";
 const ORDER_KEY = "sample-shop-orders";
 const INQUIRY_KEY = "sample-shop-inquiries";
-function read<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback;
-  } catch {
-    // 손으로 고치거나 깨진 값은 빈 장바구니로 시작한다.
-    return fallback;
-  }
-}
-
 export const sampleCart: CartAPI = {
   async find() {
-    const quantities = read<Record<string, number>>(CART_KEY, {});
-    const lines: CartView["items"] = products.flatMap((product) =>
-      product.skus
-        .filter((sku) => quantities[sku.id] > 0)
-        .map((sku) => ({
-          skuId: sku.id,
-          productId: product.id,
-          image: product.images[0] ?? null,
-          name: product.name,
-          optionLabel: sku.optionLabel,
-          quantity: quantities[sku.id],
-          available: sku.available,
-          unitPrice: sku.price,
-          priceLabel: sku.priceLabel,
-          purchasable: sku.available >= quantities[sku.id],
-        })),
-    );
+    const lines = linesOf(products);
     const subtotal = lines.reduce(
       (sum, line) => sum + line.unitPrice * line.quantity,
       0,
     );
-    const shippingFee =
-      lines.length && subtotal < FREE_SHIPPING_FROM ? SHIPPING_FEE : 0;
+    const shippingFee = shippingFor(subtotal);
     const total = subtotal + shippingFee;
     return {
       items: lines,
@@ -201,7 +240,7 @@ export const sampleCart: CartAPI = {
     const next = { ...read<Record<string, number>>(CART_KEY, {}) };
     if (quantity) next[skuId] = quantity;
     else delete next[skuId];
-    localStorage.setItem(CART_KEY, JSON.stringify(next));
+    write(CART_KEY, next);
   },
 };
 
@@ -214,7 +253,10 @@ export type SampleOrder = {
 /** 견본 주문은 결제 없이 이 브라우저에만 남는다. */
 export const sampleOrders = {
   findAll: () => read<SampleOrder[]>(ORDER_KEY, []),
-  create(cart: CartView): SampleOrder {
+  create(
+    cart: CartView,
+    coupon?: { id: string; discount: number } | null,
+  ): SampleOrder {
     const order: SampleOrder = {
       id: String(Date.now()),
       orderedLabel: new Date().toLocaleDateString("ko-KR", {
@@ -226,13 +268,11 @@ export const sampleOrders = {
         optionLabel,
         quantity,
       })),
-      totalLabel: cart.totalLabel,
+      totalLabel: formatMoney(cart.total - (coupon?.discount ?? 0)),
     };
-    localStorage.setItem(
-      ORDER_KEY,
-      JSON.stringify([order, ...sampleOrders.findAll()].slice(0, 10)),
-    );
-    localStorage.removeItem(CART_KEY);
+    if (coupon) spendSampleCoupon(coupon.id);
+    write(ORDER_KEY, [order, ...sampleOrders.findAll()].slice(0, 10));
+    write(CART_KEY, {});
     return order;
   },
 };
@@ -243,9 +283,6 @@ export const sampleInquiries = {
 };
 export const sampleInquiry: InquiryAPI = {
   async create(input) {
-    localStorage.setItem(
-      INQUIRY_KEY,
-      JSON.stringify([input, ...sampleInquiries.findAll()].slice(0, 10)),
-    );
+    write(INQUIRY_KEY, [input, ...sampleInquiries.findAll()].slice(0, 10));
   },
 };

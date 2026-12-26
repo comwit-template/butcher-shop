@@ -1,13 +1,31 @@
 "use client";
 
+import Link from "next/link";
+import { useMobile } from "@comwit/ui";
 import { useCatalog } from "@/services/app/state/catalog";
+import { applyFilters, cutTabs } from "@/lib/product-filter";
+import type { StorefrontView } from "@/lib/storefront";
 import { storefrontText } from "@/lib/ui-text";
+import { Button } from "@/lib/components/ui/button";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Pager } from "@/lib/components/ui/pager";
 import { ProductCard } from "@/services/app/_components/product-card";
+import { Scene } from "@/services/app/_components/scene";
+import { Filters, hrefWith } from "./filters";
+
+/** 다섯 줄마다 굽는 법 한 칸을 끼운다. */
+const ROWS_PER_TIP = 5;
 
 // 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
-export function ProductList({ params }: { params: URLSearchParams }) {
+// 부위·용도·두께·중량·값은 상품 설명과 옵션에서 읽으므로 받은 목록 안에서 거른다.
+export function ProductList({
+  params,
+  home,
+}: {
+  params: URLSearchParams;
+  home: StorefrontView | null;
+}) {
+  const { isMobile } = useMobile();
   const categoryId = params.get("category") || undefined;
   const search = (params.get("search") ?? "").trim().slice(0, 120);
   const raw = Number(params.get("page"));
@@ -15,7 +33,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
       filter: { ...state.filter, categoryId, search },
-      pageable: { page, limit: 20 },
+      pageable: { page, limit: 100 },
     }),
     actions: state.actions,
   }));
@@ -24,17 +42,89 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   if (list.isError)
     return <p className="mt-8 text-body text-destructive">{list.error}</p>;
   if (list.data.items.length === 0)
-    return <EmptyState className="mt-8" title={storefrontText.empty} />;
+    return (
+      <EmptyState
+        className="mt-8"
+        title={
+          search
+            ? "찾는 고기가 없어요. 부위 이름으로 다시 찾아보세요."
+            : storefrontText.empty
+        }
+      />
+    );
 
+  const products = applyFilters(list.data.items, params);
+  const cuts = categoryId ? cutTabs(list.data.items) : [];
+  const cut = params.get("cut");
+  const guides = (home?.sections ?? []).flatMap((section) =>
+    section.type === "articles" ? section.articles : [],
+  );
+  const every = ROWS_PER_TIP * (isMobile ? 2 : 3) - 1;
   return (
     <>
-      <ul aria-busy={list.isFetching} className="shop-product-grid">
-        {list.data.items.map((product) => (
-          <li key={product.id}>
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
+      {cuts.length > 1 && (
+        <nav className="shop-cuts" aria-label="부위">
+          <Link
+            href={hrefWith(params, "cut", "")}
+            aria-current={!cut ? "page" : undefined}
+          >
+            모든 부위
+          </Link>
+          {cuts.map((name) => (
+            <Link
+              key={name}
+              href={hrefWith(params, "cut", name)}
+              aria-current={cut === name ? "page" : undefined}
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <Filters
+        params={params}
+        products={list.data.items}
+        count={products.length}
+      />
+      {products.length === 0 ? (
+        <div className="shop-empty">
+          <p>고른 조건에 맞는 고기가 없어요.</p>
+          <Button asChild variant="outline">
+            <Link
+              href={
+                categoryId ? "/products?category=" + categoryId : "/products"
+              }
+            >
+              거르기 모두 풀기
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <ul aria-busy={list.isFetching} className="shop-product-grid">
+          {products.flatMap((product, index) => {
+            const guide =
+              index > 0 && index % every === 0
+                ? guides[(index / every - 1) % (guides.length || 1)]
+                : undefined;
+            return [
+              ...(guide
+                ? [
+                    <li key={"tip" + index} className="shop-tip">
+                      <Link href={"/magazine/" + guide.slug}>
+                        <Scene image={guide.image} />
+                        <span>굽는 법</span>
+                        <strong>{guide.title}</strong>
+                      </Link>
+                    </li>,
+                  ]
+                : []),
+              <li key={product.id}>
+                <ProductCard product={product} />
+              </li>,
+            ];
+          })}
+        </ul>
+      )}
       <Pager
         className="mt-10"
         page={list.data.page}

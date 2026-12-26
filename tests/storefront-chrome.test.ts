@@ -27,9 +27,29 @@ vi.mock("@ssgoi/react", () => ({
 vi.mock("@/services/app/state/user", () => ({
   useUser: Object.assign(() => null, { hydrate() {} }),
 }));
-vi.mock("@/services/app/state/cart", () => ({ useCart: () => ({}) }));
+vi.mock("@/services/app/state/cart", () => ({
+  useCart: (select: (state: unknown) => unknown) => {
+    const cart = { data: null, load: () => ({ data: null }) };
+    return select({ isSaving: false, error: null, actions: {}, cart });
+  },
+}));
+vi.mock("@/services/app/state/coupons", () => ({ useCoupons: () => ({}) }));
+vi.mock("@/services/app/state/reviews", () => ({
+  useReviews: () => ({
+    summary: { data: null },
+    list: { data: { items: [] } },
+  }),
+}));
 vi.mock("@/services/app/state/catalog", () => ({
-  useCatalog: () => ({ data: { name: "Store" }, detail: { data: product } }),
+  useCatalog: (select: (state: unknown) => unknown) => {
+    const home = { data: { name: "Store" } };
+    const list = { data: { items: [] } };
+    return select({
+      home: { load: () => home, suspend: () => home },
+      list: { load: () => list },
+      detail: { suspend: () => ({ data: product }) },
+    });
+  },
 }));
 
 function renderGroup(
@@ -75,7 +95,7 @@ it("moves the store header with the tab group and leaves a single reveal bar on 
   expect(html.match(/data-slot="app-bar"/g)).toHaveLength(1);
   expect(html).toContain('data-behavior="reveal"');
   expect(html).toMatch(/<\/section><div class="shop-buy-bar">/);
-  expect(html).toContain("옵션 선택");
+  expect(html).toContain("29,000원");
 });
 
 it("keeps desktop navigation and inline purchase options without mobile controls", () => {

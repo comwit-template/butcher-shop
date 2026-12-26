@@ -1,10 +1,9 @@
 import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/server/db";
-import { storefrontContent, mediaAssets } from "@/server/db/schema";
-import { config } from "@/server/config";
-import type { StorefrontInput } from "@/lib/storefront";
-import { ensure, stamp, updated } from "./commerce-support";
+import { storefrontContent } from "@/server/db/schema";
+import type { StorefrontDocument } from "@/lib/storefront";
+import { stamp, updated, verifyImages } from "./commerce-support";
 import { uuid } from "./id";
 
 export async function find() {
@@ -20,34 +19,17 @@ export async function find() {
     );
   return row?.content ?? null;
 }
-export async function save(input: StorefrontInput) {
+export async function save(input: StorefrontDocument) {
   const db = await getDb();
-  const images = [
+  await verifyImages(db, [
     ...input.banners.map((banner) => banner.image),
-    ...input.collections.flatMap((section) => section.image ?? []),
-  ];
-  for (const image of images) {
-    const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");
-    ensure(
-      base && image.url.startsWith(`${base}/products/`),
-      "업로드한 이미지만 사용할 수 있습니다.",
-    );
-    const key = decodeURIComponent(image.url.slice(base.length + 1));
-    const [asset] = await db
-      .select()
-      .from(mediaAssets)
-      .where(
-        and(
-          eq(mediaAssets.storageKey, key),
-          eq(mediaAssets.status, "ready"),
-          isNull(mediaAssets.deletedAt),
-        ),
-      );
-    ensure(
-      asset?.image === JSON.stringify(image),
-      "검증이 완료된 이미지를 선택해주세요.",
-    );
-  }
+    ...input.sections.flatMap((section) =>
+      [section.image, section.mobileImage].filter(
+        (image) => image !== undefined,
+      ),
+    ),
+  ]);
+  // 옛 `collections` 는 `sections` 로 옮겨 적는다.
   await db
     .insert(storefrontContent)
     .values({

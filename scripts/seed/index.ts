@@ -9,12 +9,13 @@ try {
     ".agents/state/seed-photos.json",
     (file) => uploadProductImage(SEED_OWNER, file),
   );
-  const { added, homeKept } = await seedCatalog(photos);
+  const { added, homeKept, contentAdded } = await seedCatalog(photos);
   console.log(
     `상품 ${added}개를 등록했습니다. ` +
       (homeKept
         ? "저장된 홈 진열이 있어 그대로 두었습니다."
-        : "홈 배너와 진열도 저장했습니다."),
+        : "홈 구역도 저장했습니다.") +
+      ` 기획전·쿠폰·굽는 법·공지는 ${contentAdded}개를 새로 넣었습니다.`,
   );
 } catch (error) {
   console.error(

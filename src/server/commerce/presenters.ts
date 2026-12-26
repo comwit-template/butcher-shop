@@ -141,7 +141,10 @@ export function presentOrderDetail(
 ): OrderView {
   return {
     ...presentOrder(order),
-    subtotalLabel: formatMoney(order.subtotal),
+    subtotalLabel: formatMoney(order.subtotal + order.discount),
+    discount: order.discount,
+    discountLabel: `-${formatMoney(order.discount)}`,
+    couponName: order.couponName,
     shippingFee: order.shippingFee,
     shippingLabel: formatMoney(order.shippingFee),
     address: JSON.parse(order.shippingAddress) as Address,
@@ -156,6 +159,8 @@ export function presentOrderDetail(
       quantity: i.quantity,
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
+      discount: i.discount,
+      refundedAmount: i.refundedAmount,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
