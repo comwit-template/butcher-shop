@@ -19,7 +19,10 @@ import { cookingScenes, photo } from "@/lib/sample-shop/photos";
 import { packing, shopInfo } from "@/lib/shop-info";
 import { applyFilters, cutTabs } from "@/lib/product-filter";
 import {
+  badgeOf,
   boardName,
+  grillTime,
+  namedWithWeight,
   optionRows,
   pickSku,
   pricePer100g,
@@ -149,6 +152,30 @@ it("picks thickness and weight separately and keeps the other choice", () => {
   expect(large.price).toBe(37000);
 });
 
+it("matches the name, grade and grilling time to the selected cut", () => {
+  const cut = sampleData.products.find((p) => p.id === "striploin")!;
+  const thick = pickSku(cut.skus, cut.skus[0], "두께", "3cm");
+  const large = pickSku(cut.skus, thick, "중량", "600g");
+  expect(namedWithWeight(cut, large)).toBe("한우 채끝 스테이크 600g");
+  expect(grillTime(cut, large)).toBe("앞 3분, 뒤 2분 30초");
+  expect(badgeOf(cut)).toBe("1++(7 이상)");
+});
+it("keeps both pork belly packs and shipping in a trial order", async () => {
+  const cut = sampleData.products.find((p) => p.id === "pork-belly")!;
+  const thick = pickSku(cut.skus, cut.skus[0], "두께", "2.5cm");
+  await sampleCart.setQuantity(thick.id, 2);
+  const cart = await sampleCart.find();
+  expect(cart).toMatchObject({
+    subtotal: 37000,
+    shippingFee: 3000,
+    total: 40000,
+  });
+  sampleOrders.create(cart);
+  expect(sampleOrders.findAll()[0]).toMatchObject({
+    totalLabel: "40,000원",
+    items: [{ optionLabel: "500g · 2.5cm", quantity: 2 }],
+  });
+});
 it("reads the cooking steps of each thickness from the description", () => {
   const { cooking, story } = readProduct(
     sampleData.products.find((p) => p.id === "striploin")!,

@@ -44,14 +44,16 @@ export function ShopFooter() {
             </HomeInfo>
           </Suspense>
         </nav>
-        <dl>
-          {details.map(([name, value]) => (
-            <Fragment key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </Fragment>
-          ))}
-        </dl>
+        {details.length > 0 && (
+          <dl>
+            {details.map(([name, value]) => (
+              <Fragment key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        )}
       </div>
     </footer>
   );

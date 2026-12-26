@@ -50,7 +50,7 @@ function CartItems({ shopperId }: { shopperId: string }) {
   if (cart.items.length === 0)
     return (
       <div className="shop-empty">
-        <p>장바구니가 비어 있어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <Button asChild size="lg">
           <Link href="/products">상품 둘러보기</Link>
         </Button>
@@ -107,10 +107,10 @@ function CartItems({ shopperId }: { shopperId: string }) {
       </div>
       <CartSummary cart={cart}>
         {state.busy || cart.items.some((item) => !item.purchasable) ? (
-          <Button disabled>주문하기</Button>
+          <Button disabled>주문서 보기</Button>
         ) : (
           <Button asChild>
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 보기</Link>
           </Button>
         )}
       </CartSummary>

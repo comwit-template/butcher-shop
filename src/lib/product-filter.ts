@@ -48,12 +48,12 @@ const usesOf = (product: ProductView) => {
 const priceRanges = {
   "2만 원까지": [0, 20_000],
   "2만~5만 원": [20_001, 50_000],
-  "5만 원부터": [50_001, Infinity],
+  "5만 원 초과": [50_001, Infinity],
 } as const;
 const weightRanges = {
   "300g까지": [0, 300],
   "300g~1kg": [301, 1000],
-  "1kg 넘게": [1001, Infinity],
+  "1kg 초과": [1001, Infinity],
 } as const;
 const inRange = (
   ranges: Record<string, readonly [number, number]>,
@@ -66,9 +66,9 @@ const inRange = (
 
 export const sorts = {
   "": "추천순",
-  per100g: "100g 값 낮은순",
-  low: "값 낮은순",
-  high: "값 높은순",
+  per100g: "100g당 낮은 가격순",
+  low: "낮은 가격순",
+  high: "높은 가격순",
 } as const;
 
 export const filterKeys = ["use", "thickness", "weight", "price"] as const;
@@ -77,7 +77,7 @@ export const filterNames: Record<FilterKey, string> = {
   use: "용도",
   thickness: "두께",
   weight: "중량",
-  price: "값",
+  price: "가격",
 };
 
 /** 지금 목록에 있는 것만 고를 수 있게 내놓는다. */

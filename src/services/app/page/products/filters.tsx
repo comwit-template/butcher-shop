@@ -76,7 +76,7 @@ export function Filters({
         ))}
         {active.length > 0 && (
           <Button variant="plain" size="none" type="button" onClick={clear}>
-            모두 풀기
+            필터 초기화
           </Button>
         )}
       </div>
@@ -90,12 +90,12 @@ export function Filters({
               className="shop-tune-narrow"
             >
               <SlidersHorizontal size={16} />
-              거르기{active.length > 0 && ` ${active.length}`}
+              필터{active.length > 0 && ` ${active.length}`}
             </Button>
           </BottomSheetTrigger>
           <BottomSheetContent>
             <BottomSheetHeader>
-              <BottomSheetTitle>거르기</BottomSheetTitle>
+              <BottomSheetTitle>필터</BottomSheetTitle>
             </BottomSheetHeader>
             <div className="shop-sheet">
               {keys.map((key) => (

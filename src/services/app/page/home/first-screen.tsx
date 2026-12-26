@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ProductView } from "@/lib/commerce";
 import {
+  grillTime,
   namedWithWeight,
   optionRows,
   pickSku,
@@ -72,6 +73,7 @@ function Today({
   );
   const cart = useAddToCart();
   const per100g = pricePer100g(sku);
+  const time = grillTime(product, sku);
   // 두께가 있으면 두께를, 없으면 중량을 고른다.
   const row = optionRows(product.skus)[0];
   const chosen = sku?.options.find((o) => o.name === row?.name)?.value;
@@ -84,14 +86,17 @@ function Today({
         <div>
           <h3>
             <Link href={`/products/${product.id}`}>
-              {namedWithWeight(product)}
+              {namedWithWeight(product, sku)}
             </Link>
           </h3>
           <p>
-            {[sku?.priceLabel, per100g && `100g ${per100g}`]
-              .filter(Boolean)
-              .join(" · ")}
+            <strong>{sku?.priceLabel}</strong> {per100g && `100g당 ${per100g}`}
           </p>
+          {time && row?.name === "두께" && (
+            <p className="shop-today-time">
+              {chosen} 굽기 · {time}
+            </p>
+          )}
         </div>
         <div className="shop-today-buy">
           {row && row.values.length > 1 && (

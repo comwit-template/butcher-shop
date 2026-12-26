@@ -6,20 +6,20 @@ export const shopInfo = {
   company: "관악축산",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
   description:
-    "한우와 한돈을 주문받아 써는 정육점. 부위마다 100g 가격을 보고 두께까지 고르세요.",
-  owner: "홍길동",
+    "한우와 한돈의 부위별 100g 가격을 비교하고 두께와 중량을 고를 수 있습니다.",
+  owner: "",
   /** 신고를 마치면 번호로 바꾼다. */
-  businessNumber: "등록 준비 중",
-  mailOrderNumber: "신고 준비 중",
+  businessNumber: "",
+  mailOrderNumber: "",
   /** 축산물판매업 영업신고증에 적힌 번호. */
-  livestockSalesNumber: "신고 준비 중",
+  livestockSalesNumber: "",
   /** 비워 두면 화면에 나오지 않는다. */
   address: "",
   phone: "",
-  email: "hello@example.com",
+  email: "",
   hours: "평일 오전 10시부터 오후 5시까지",
   /** 주문을 받아 보내는 시각. 실제로 지키는 말만 적는다. */
-  dispatch: "평일 오후 2시 전에 주문하면 그날 보내요",
+  dispatch: "평일 오후 2시 전 주문은 당일 발송합니다",
 } as const satisfies Record<string, string>;
 
 /** 홈의 "이렇게 보내요". 실제 포장과 다르면 고치거나 비운다. */
@@ -65,7 +65,7 @@ export const storageGuide: Record<string, readonly string[]> = {
 /** 상세의 배송과 교환 안내. 배송비는 설정값을 읽어 앞에 붙인다. */
 export const deliveryGuide: readonly string[] = [
   `${shopInfo.dispatch}. 금요일 오후와 주말 주문은 월요일에 보냅니다.`,
-  "고기는 주문을 받고 썰기 때문에 보낸 뒤에는 단순 변심으로 돌려받기 어려워요.",
+  "주문에 맞춰 고기를 썰기 때문에 발송 후에는 단순 변심으로 반품하기 어렵습니다.",
   "상했거나 주문과 다르면 받은 날부터 7일 안에 사진과 함께 알려 주세요. 다시 보내거나 환불해 드립니다.",
 ];
 /** 리뷰에 함께 적는 항목. 업종에 맞게 바꾼다. 비우면 별점과 글만 받는다. */

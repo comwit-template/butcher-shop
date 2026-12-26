@@ -84,8 +84,10 @@ export function PurchaseOptions({
         />
         {sku && (
           <p>
-            {per100g && <small>100g {per100g}</small>}
-            <strong>{formatMoney(sku.price * quantity)}</strong>
+            {per100g && <small>100g당 {per100g}</small>}
+            <strong aria-live="polite">
+              합계 {formatMoney(sku.price * quantity)}
+            </strong>
           </p>
         )}
       </div>
@@ -100,10 +102,10 @@ export function PurchaseOptions({
               disabled={!ready}
               onClick={() => void submit(true)}
             >
-              바로 주문
+              담고 장바구니 보기
             </Button>
             <Button disabled={!ready} onClick={() => void submit(false)}>
-              담기
+              장바구니에 담기
             </Button>
           </>
         ) : (

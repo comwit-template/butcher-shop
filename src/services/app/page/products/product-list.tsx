@@ -47,7 +47,7 @@ export function ProductList({
         className="mt-8"
         title={
           search
-            ? "찾는 고기가 없어요. 부위 이름으로 다시 찾아보세요."
+            ? "검색 결과가 없습니다. 상품명이나 부위로 검색해 주세요."
             : storefrontText.empty
         }
       />
@@ -88,14 +88,14 @@ export function ProductList({
       />
       {products.length === 0 ? (
         <div className="shop-empty">
-          <p>고른 조건에 맞는 고기가 없어요.</p>
+          <p>선택한 조건에 맞는 상품이 없습니다.</p>
           <Button asChild variant="outline">
             <Link
               href={
                 categoryId ? "/products?category=" + categoryId : "/products"
               }
             >
-              거르기 모두 풀기
+              필터 초기화
             </Link>
           </Button>
         </div>

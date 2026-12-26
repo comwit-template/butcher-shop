@@ -66,12 +66,12 @@ export function HomeSections({ home }: { home: StorefrontView }) {
         </section>
       );
     if (section.type === "reviews")
-      return (
+      return section.reviews.length ? (
         <section key={key} className="shop-section">
           <Heading title={section.title || "먹어 본 이야기"} />
           <ReviewCards reviews={section.reviews} />
         </section>
-      );
+      ) : null;
     return (
       <ProductSection
         key={key}

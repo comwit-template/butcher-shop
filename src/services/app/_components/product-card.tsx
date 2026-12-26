@@ -34,7 +34,7 @@ export function ProductCard({
 }) {
   const image = product.images[0];
   const sku = product.skus.find(sellable);
-  const per100g = pricePer100g(product.skus[0]);
+  const per100g = pricePer100g(sku ?? product.skus[0]);
   const grill = time ? grillTime(product) : null;
   return (
     <article className="shop-card" data-line={line || undefined}>
@@ -52,12 +52,10 @@ export function ProductCard({
           ) : null}
         </div>
         <div className="shop-card-text">
-          <h3>{namedWithWeight(product)}</h3>
-          <p className="shop-card-price">
-            {sku ? product.skus[0].priceLabel : "품절"}
-          </p>
+          <h3>{namedWithWeight(product, sku)}</h3>
+          <p className="shop-card-price">{sku?.priceLabel ?? "품절"}</p>
           <p className="shop-card-note">
-            {[badgeOf(product), per100g && `100g ${per100g}`]
+            {[badgeOf(product), per100g && `100g당 ${per100g}`]
               .filter(Boolean)
               .join(" · ")}
           </p>

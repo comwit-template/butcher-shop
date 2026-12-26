@@ -133,9 +133,9 @@ export function pickSku(
 }
 export const sellable = (sku: SkuView) => sku.active && sku.available > 0;
 
-/** 목록에 적는 이름. 무게는 첫 옵션에서 읽는다: "한우 채끝 스테이크 300g". */
-export function namedWithWeight(product: ProductView) {
-  const weight = product.skus[0]?.options.find((o) => o.name === "중량")?.value;
+/** 목록에 적는 이름. 선택한 중량을 함께 표시한다: "한우 채끝 스테이크 300g". */
+export function namedWithWeight(product: ProductView, sku = product.skus[0]) {
+  const weight = sku?.options.find((o) => o.name === "중량")?.value;
   return weight ? `${product.name} ${weight}` : product.name;
 }
 
@@ -151,17 +151,22 @@ export function badgeOf(product: Pick<ProductView, "description">) {
   const { fact } = readProduct(product);
   const origin = fact("원산지");
   const grade = /^(1\+\+|1\+|[1-3]등급)/.exec(fact("등급"))?.[1];
+  if (grade === "1++" && origin.includes("한우")) {
+    const score = /근내지방도\s*([^)]+)/.exec(fact("등급"))?.[1];
+    return score ? `1++(${score})` : "국내산 한우";
+  }
   if (grade && origin.includes("한우")) return grade;
   if (origin.includes("한우")) return "국내산 한우";
   return /\S*산(?=\s|$|,)/.exec(origin)?.[0] ?? "";
 }
 
 /** 굽는 시간 한 줄: "앞 2분, 뒤 1분 30초". 굽는 고기가 아니면 null. */
-export function grillTime(product: ProductView) {
+export function grillTime(product: ProductView, sku = product.skus[0]) {
   const { cooking } = readProduct(product);
-  const thickness = thicknessOf(product.skus[0]);
+  const thickness = thicknessOf(sku);
   const guide =
-    cooking.find((entry) => entry.thickness === thickness) ?? cooking[0];
+    cooking.find((entry) => entry.thickness === thickness) ??
+    cooking.find((entry) => !entry.thickness);
   const time = (label: string) =>
     guide?.steps.find((step) => step.label === label)?.value;
   const front = time("앞면");

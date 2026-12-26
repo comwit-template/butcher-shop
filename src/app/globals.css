@@ -267,6 +267,14 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+.shop-today-main p strong {
+  margin-right: 10px;
+  color: var(--foreground);
+  font-size: 18px;
+}
+.shop-today-time {
+  display: none;
+}
 .shop-today-buy,
 .shop-today-buy > [role="group"] {
   display: flex;
@@ -1191,8 +1199,8 @@
 }
 .shop-buy-total p {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-end;
   font-variant-numeric: tabular-nums;
 }
 .shop-buy-total small {
@@ -1231,9 +1239,15 @@
   flex: 1;
   height: 54px;
   font-size: 16px;
+  padding-inline: 6px;
 }
-.shop-purchase-actions > :last-child:not(:first-child) {
-  flex: 2;
+@media (max-width: 360px) {
+  .shop-buy-total strong {
+    font-size: 18px;
+  }
+  .shop-purchase-actions > * {
+    font-size: 14px;
+  }
 }
 .shop-dispatch {
   margin-top: 20px;
@@ -1786,6 +1800,9 @@
   }
   .shop-today-main p {
     line-height: 24px;
+  }
+  .shop-today-time {
+    display: block;
   }
   .shop-today-buy {
     margin-top: 10px;

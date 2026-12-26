@@ -1,7 +1,7 @@
 "use client";
 
 import { formatMoney } from "@/lib/commerce";
-import { pricePer100g, readProduct } from "@/lib/product-text";
+import { pricePer100g, readProduct, sellable } from "@/lib/product-text";
 import type { StorefrontView } from "@/lib/storefront";
 import { shopInfo } from "@/lib/shop-info";
 import { keepPreviousKey } from "@/lib/state";
@@ -62,7 +62,8 @@ function Detail({
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
   const info = readProduct(product);
-  const per100g = pricePer100g(product.skus[0]);
+  const base = product.skus.find(sellable) ?? product.skus[0];
+  const per100g = pricePer100g(base);
   const origin = info.fact("원산지");
   const purchase = (
     <Purchase key={product.id} product={product} mobile={isMobile} />
@@ -84,8 +85,15 @@ function Detail({
             )}
             <h1>{product.name}</h1>
             <p className="shop-price">
-              {product.skus[0]?.priceLabel ?? product.priceLabel}
-              {per100g && <small>100g {per100g}</small>}
+              {base?.priceLabel ?? product.priceLabel}
+              <small>
+                {[
+                  base?.options.find((o) => o.name === "중량")?.value,
+                  per100g && `100g당 ${per100g}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
             </p>
             {info.text && <p className="shop-description">{info.text}</p>}
             {!isMobile && purchase}

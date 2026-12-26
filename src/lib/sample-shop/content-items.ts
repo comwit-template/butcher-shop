@@ -105,7 +105,7 @@ export function sampleContent(now = Date.now()): SampleContent {
             "겉이 단단해지면 잘라서 단면까지 구워요.",
           ),
           text(
-            "## 담을 때\n\n담기를 누르면 두께를 고르는 창이 열려요. 삼겹살과 목살은 **2.5cm**, 채끝은 **3cm**를 고르세요. 한 끼에 먹을 만큼씩 나눠 받고 싶으면 주문 메모에 적어 주세요.",
+            "## 소분 포장\n\n한 끼 분량씩 나눠 받으려면 배송 메모에 한 팩당 중량을 적어 주세요.",
           ),
           products("같이 굽는 것", "vegetables", "salt"),
         ],
@@ -134,7 +134,7 @@ export function sampleContent(now = Date.now()): SampleContent {
       {
         slug: "new-year-gift",
         title: "설 선물 미리 주문",
-        summary: "받을 날을 정해 두면 그 주에 썰어서 보내요.",
+        summary: "받으실 날짜에 맞춰 그 주에 고기를 썰어 보냅니다.",
         image: photo("event-gift"),
         mobileImage: photo("event-gift-m"),
         couponId: "SEOLGIFT",
@@ -154,7 +154,7 @@ export function sampleContent(now = Date.now()): SampleContent {
       {
         slug: "kimjang-day",
         title: "김장날 수육",
-        summary: "목살과 삼겹살을 덩어리째 보내 드렸어요.",
+        summary: "덩어리 목살과 삼겹살로 수육 삶는 법",
         image: photo("event-kimjang"),
         mobileImage: null,
         couponId: null,
@@ -163,7 +163,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         status: "published",
         body: [
           text(
-            "## 수육 삶는 법\n\n1. 물에 된장 한 숟갈, 대파, 마늘을 넣고 끓여요.\n2. 끓을 때 덩어리 고기를 넣고 뚜껑을 연 채 10분 둡니다.\n3. 중약불로 줄여 뚜껑을 덮고 40분 더 삶아요.\n4. 불을 끄고 10분 두었다가 결 반대 방향으로 썹니다.\n\n젓가락으로 찔러 맑은 물이 나오면 다 익은 거예요. 기획전은 끝났지만 덩어리 고기는 주문 메모에 적으면 언제든 보내 드려요.",
+            "## 수육 삶는 법\n\n1. 물에 된장 한 숟갈, 대파, 마늘을 넣고 끓여요.\n2. 끓을 때 덩어리 고기를 넣고 뚜껑을 연 채 10분 둡니다.\n3. 중약불로 줄여 뚜껑을 덮고 40분 더 삶아요.\n4. 불을 끄고 10분 두었다가 결 반대 방향으로 썹니다.\n\n젓가락으로 찔러 맑은 물이 나오면 다 익은 거예요. 기획전은 끝났지만 덩어리 고기는 배송 메모에 적으면 언제든 보내 드려요.",
           ),
           products("수육에 쓰는 고기", "pork-neck", "pork-belly"),
         ],
@@ -195,8 +195,9 @@ export function sampleContent(now = Date.now()): SampleContent {
       },
       {
         slug: "thin-and-thick-pork-belly",
-        title: "삼겹살 1cm와 2.5cm, 다른 고기처럼 굽기",
-        summary: "불판 온도와 자르는 때",
+        title: "삼겹살 1cm와 2.5cm, 언제 자를까?",
+        summary:
+          "얇은 삼겹살은 뜨거운 불판에서, 두꺼운 삼겹살은 중불에서 굽습니다.",
         image: photo("grill-pork"),
         status: "published",
         publishedAt: day(-9),
@@ -229,7 +230,7 @@ export function sampleContent(now = Date.now()): SampleContent {
       {
         slug: "thaw-frozen-meat",
         title: "냉동 고기 녹이는 법",
-        summary: "하루 전에 냉장실로 옮기면 끝",
+        summary: "냉장 해동과 찬물 해동, 중량별 소요 시간",
         image: photo("pack-vacuum"),
         status: "published",
         publishedAt: day(-22),
@@ -287,7 +288,7 @@ export function sampleContent(now = Date.now()): SampleContent {
       {
         question: "두께를 따로 정할 수 있나요?",
         answer:
-          "스테이크와 구이 고기는 상품에서 두께를 고르세요. 다른 두께가 필요하면 주문 메모에 적어 주시면 맞춰 썰어요.",
+          "스테이크와 구이 고기는 상품에서 두께를 고르세요. 다른 두께가 필요하면 배송 메모에 적어 주시면 맞춰 썰어요.",
       },
       {
         question: "붉은 물이 고였어요. 괜찮은가요?",
@@ -315,9 +316,9 @@ export function sampleContent(now = Date.now()): SampleContent {
           "주문서의 배송지에 받는 분 주소를 적으면 바로 보내요. 가격이 적힌 종이는 넣지 않습니다. 받는 날은 배송 메모에 적어 주세요.",
       },
       {
-        question: "식당에서 정기로 받을 수 있나요?",
+        question: "식당에서 매주 받을 수 있나요?",
         answer:
-          "요일과 양을 정해 정기로 보내 드려요. [대량 주문](/inquiry)에 부위와 한 주에 쓰는 양을 남겨 주세요.",
+          "요일과 수량을 정하면 매주 보내 드립니다. [대량 주문](/inquiry)에 부위와 한 주에 쓰는 양을 남겨 주세요.",
       },
     ].map((faq, position) => ({
       ...faq,

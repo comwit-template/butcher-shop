@@ -26,18 +26,7 @@ export function Reviews({ productId }: { productId: string }) {
       </section>
     ) : null;
   const { total, average, averageLabel, photos } = summary.data;
-  if (!total)
-    return (
-      <section className="shop-section" aria-label="리뷰">
-        <div className="shop-section-head">
-          <h2>리뷰</h2>
-        </div>
-        <p>첫 리뷰를 기다려요.</p>
-        <p className="shop-card-note">
-          고기를 받은 뒤 주문 상세에서 두께와 굽기를 함께 남길 수 있어요.
-        </p>
-      </section>
-    );
+  if (!total) return null;
   return (
     <section className="shop-section" aria-label="리뷰">
       <div className="shop-review-head">

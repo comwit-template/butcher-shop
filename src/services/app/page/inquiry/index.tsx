@@ -26,7 +26,7 @@ export default function Inquiry() {
     return (
       <main className="shop-section shop-empty">
         <h1 className="shop-page-title">
-          {sampleShop ? "문의 내용을 저장했어요" : "문의를 받았어요"}
+          {sampleShop ? "문의 내용을 저장했습니다" : "문의를 접수했습니다"}
         </h1>
         <p className="whitespace-pre-line">
           {sent.organization} · {sent.name} · {sent.phone}
@@ -35,8 +35,8 @@ export default function Inquiry() {
         </p>
         <p>
           {sampleShop
-            ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
-            : "남겨 주신 연락처로 견적을 알려 드릴게요."}
+            ? "이 브라우저에만 저장하며 매장에 보내지 않습니다."
+            : "남겨 주신 연락처로 견적을 안내합니다."}
         </p>
         <Button asChild size="lg">
           <Link href="/products">상품 둘러보기</Link>
@@ -47,8 +47,8 @@ export default function Inquiry() {
     <main className="shop-section shop-section-page">
       <h1 className="shop-page-title">대량 주문 문의</h1>
       <p className="shop-inquiry-lead">
-        식당, 급식, 행사처럼 많이 필요할 때 부위와 양을 적어 주세요. 썰어 드리는
-        두께와 포장도 함께 맞춰 드려요.
+        식당·급식·행사에 필요한 부위와 수량에 맞춰 견적을 드립니다. 두께와 포장
+        단위도 지정할 수 있습니다.
       </p>
       <div className="shop-inquiry-photo">
         <Scene image={photo("shop-front")} />
@@ -72,22 +72,30 @@ export default function Inquiry() {
             }
           }}
         >
-          <TextField label="상호나 단체 이름" required>
+          {sampleShop && (
+            <p>문의 체험용입니다. 실제 이름과 연락처는 입력하지 마세요.</p>
+          )}
+          <TextField label="상호 또는 단체명" required>
             <Input
               name="organization"
-              autoComplete="organization"
+              autoComplete={sampleShop ? "off" : "organization"}
               maxLength={60}
               required
             />
           </TextField>
           <TextField label="담당자" required>
-            <Input name="name" autoComplete="name" maxLength={30} required />
+            <Input
+              name="name"
+              autoComplete={sampleShop ? "off" : "name"}
+              maxLength={30}
+              required
+            />
           </TextField>
           <TextField label="연락처" required>
             <Input
               name="phone"
               inputMode="tel"
-              autoComplete="tel"
+              autoComplete={sampleShop ? "off" : "tel"}
               maxLength={20}
               required
             />
@@ -111,15 +119,15 @@ export default function Inquiry() {
           {error && <Alert tone="destructive">{error}</Alert>}
           <p className="text-soft-foreground">
             {sampleShop
-              ? "지금은 이 브라우저에만 남고 실제로 접수되지 않아요."
-              : "이름과 연락처는 문의에 답할 때만 써요."}
+              ? "이 브라우저에만 저장하며 매장에 보내지 않습니다."
+              : "이름과 연락처는 문의 답변에만 사용합니다."}
           </p>
           <Button type="submit" size="lg" disabled={busy}>
-            문의 남기기
+            {sampleShop ? "이 브라우저에 저장" : "문의 보내기"}
           </Button>
         </form>
-        <aside className="shop-summary" aria-label="전화와 메일 문의">
-          <p>매주 같은 요일에 받는 정기 주문도 이 양식으로 남겨 주세요.</p>
+        <aside className="shop-summary" aria-label="정기 주문 안내">
+          <p>정기 주문은 원하는 요일과 주당 수량을 적어 주세요.</p>
           <p className="whitespace-pre-line">
             {[shopInfo.hours, shopInfo.phone, shopInfo.email]
               .filter(Boolean)

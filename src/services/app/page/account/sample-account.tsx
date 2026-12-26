@@ -18,7 +18,7 @@ export function SampleAccount() {
   if (!orders.length)
     return (
       <div className="shop-empty">
-        <p>아직 주문한 상품이 없어요.</p>
+        <p>주문 내역이 없습니다.</p>
         <Button asChild size="lg">
           <Link href="/products">상품 둘러보기</Link>
         </Button>
@@ -29,10 +29,16 @@ export function SampleAccount() {
       {orders.map((order) => (
         <li key={order.id}>
           <div>
-            <p className="text-muted-foreground">{order.orderedLabel}</p>
+            <p className="text-muted-foreground">
+              체험 주문 · {order.orderedLabel}
+            </p>
             <h2 className="text-[17px] font-medium">
               {order.items
-                .map((item) => `${item.name} ${item.quantity}개`)
+                .map((item) =>
+                  [item.name, item.optionLabel, `${item.quantity}개`]
+                    .filter(Boolean)
+                    .join(" · "),
+                )
                 .join(", ")}
             </h2>
           </div>

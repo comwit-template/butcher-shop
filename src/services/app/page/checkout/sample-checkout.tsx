@@ -30,14 +30,16 @@ export function SampleCheckout() {
     return (
       <main className="shop-section shop-empty">
         <Wordmark name={shopInfo.company} />
-        <h1 className="shop-page-title">주문을 받았어요</h1>
+        <h1 className="shop-page-title">주문 체험을 마쳤습니다</h1>
         <p>
-          {order.items[0].name}
-          {order.items.length > 1
-            ? ` 외 ${order.items.length - 1}개`
-            : ""} · {order.totalLabel}
+          {order.items[0].name} {order.items[0].quantity}개
+          {order.items.length > 1 ? ` 외 ${order.items.length - 1}종` : ""} ·{" "}
+          {order.totalLabel}
         </p>
-        <p>지금은 실제로 결제하거나 배송하지 않아요.</p>
+        <p>
+          주문 내역은 이 브라우저에만 남습니다. 실제 주문 접수나 결제, 배송은
+          없습니다.
+        </p>
         <Button asChild size="lg">
           <Link href="/account">주문 내역 보기</Link>
         </Button>
@@ -46,13 +48,13 @@ export function SampleCheckout() {
   if (!hydrated || !cart)
     return (
       <p role="status" className="shop-section">
-        주문서를 준비하고 있어요.
+        주문서를 준비하고 있습니다.
       </p>
     );
   if (!cart.items.length)
     return (
       <main className="shop-section shop-empty">
-        <p>장바구니가 비어 있어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <Button asChild size="lg">
           <Link href="/products">상품 둘러보기</Link>
         </Button>
@@ -82,7 +84,8 @@ export function SampleCheckout() {
             onChange={(next) => setCouponId(next?.id ?? null)}
           />
           <p className="text-soft-foreground">
-            지금은 실제로 결제하거나 배송하지 않아요.
+            주문 내역은 이 브라우저에만 남습니다. 실제 주문 접수나 결제, 배송은
+            없습니다.
           </p>
           <Button
             onClick={() => {
@@ -92,7 +95,7 @@ export function SampleCheckout() {
               void coupons.refresh();
             }}
           >
-            {formatMoney(cart.total - discount)} 주문하기
+            {formatMoney(cart.total - discount)} 주문 체험하기
           </Button>
         </CartSummary>
       </div>

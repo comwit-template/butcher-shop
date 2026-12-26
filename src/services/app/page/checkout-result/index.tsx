@@ -12,7 +12,7 @@ export default function CheckoutResult() {
   return (
     <main className="shop-section shop-empty">
       <Wordmark name={shopInfo.company} />
-      <Suspense fallback={<p role="status">주문을 확인하고 있어요.</p>}>
+      <Suspense fallback={<p role="status">주문 정보를 확인하고 있습니다.</p>}>
         <Result />
       </Suspense>
     </main>
@@ -29,11 +29,11 @@ function Result() {
   const order = orderId ? detail.data : null;
   const paid = order?.paymentStatus === "paid";
   if (orderId && !order && !detail.isError)
-    return <p role="status">주문을 확인하고 있어요.</p>;
+    return <p role="status">주문 정보를 확인하고 있습니다.</p>;
   return (
     <>
       <h1 className="shop-page-title">
-        {paid ? "주문을 받았어요" : "결제를 확인해 주세요"}
+        {paid ? "결제를 확인했습니다" : "결제를 확인해 주세요"}
       </h1>
       {paid && order ? (
         <>
@@ -42,13 +42,13 @@ function Result() {
             {order.items.length > 1 && ` 외 ${order.items.length - 1}개`} ·{" "}
             {order.totalLabel}
           </p>
-          <p>썰어서 보내면 주문 내역에 송장 번호가 나와요.</p>
+          <p>상품 발송 후 주문 내역에서 송장 번호를 확인할 수 있습니다.</p>
         </>
       ) : (
         <p>
           {params.get("payment") === "failed"
-            ? "결제를 마치지 못했어요. 장바구니는 그대로 있어요."
-            : "주문 내역에서 결제 상태를 볼 수 있어요."}
+            ? "결제를 마치지 못했습니다. 장바구니에서 다시 시도해 주세요."
+            : "주문 내역에서 결제 상태를 확인해 주세요."}
         </p>
       )}
       <Button asChild size="lg">

@@ -30,7 +30,7 @@ export function Purchase({
           {sku && <small>{sku.optionLabel}</small>}
         </p>
         <Button disabled={!sku} onClick={() => setOpen(true)}>
-          {sku ? "담기" : "품절"}
+          {sku ? "옵션 선택" : "품절"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>

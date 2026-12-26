@@ -133,6 +133,7 @@ export function ProductNotes({
   shipping: StorefrontView["shipping"] | undefined;
 }) {
   const storage = storageGuide[info.fact("보관")];
+  const contact = [shopInfo.phone, shopInfo.email].filter(Boolean).join(" · ");
   const rows: [string, string][] = [
     ["상품 이름", product.name],
     ...info.table.map(({ name, value }): [string, string] => [name, value]),
@@ -140,11 +141,8 @@ export function ProductNotes({
       name,
       values.join(", "),
     ]),
-    [
-      "소비자 상담",
-      [shopInfo.phone, shopInfo.email].filter(Boolean).join(" · "),
-    ],
   ];
+  if (contact) rows.push(["소비자 상담", contact]);
   return (
     <>
       {storage && (
@@ -184,8 +182,8 @@ export function ProductNotes({
               <Lines>
                 {shipping && (
                   <p>
-                    배송비는 {formatMoney(shipping.fee)}이고,{" "}
-                    {formatMoney(shipping.freeFrom)}부터 무료예요.
+                    배송비는 {formatMoney(shipping.fee)}입니다.{" "}
+                    {formatMoney(shipping.freeFrom)} 이상 주문 시 무료입니다.
                   </p>
                 )}
                 {deliveryGuide.map((line) => (
@@ -194,17 +192,17 @@ export function ProductNotes({
               </Lines>
             </AccordionContent>
           </AccordionItem>
-          <AccordionItem value="ask">
-            <AccordionTrigger>문의</AccordionTrigger>
-            <AccordionContent>
-              <Lines>
-                <p>
-                  두께나 손질이 궁금하면 {shopInfo.email}로 물어보세요.{" "}
-                  {shopInfo.hours} 답해 드려요.
-                </p>
-              </Lines>
-            </AccordionContent>
-          </AccordionItem>
+          {contact && (
+            <AccordionItem value="ask">
+              <AccordionTrigger>문의</AccordionTrigger>
+              <AccordionContent>
+                <Lines>
+                  <p>두께·손질 문의 · {contact}</p>
+                  <p>{shopInfo.hours}</p>
+                </Lines>
+              </AccordionContent>
+            </AccordionItem>
+          )}
         </Accordion>
       </section>
     </>
